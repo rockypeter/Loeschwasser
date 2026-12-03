@@ -355,10 +355,10 @@
           <i class="fa-solid fa-grip-vertical text-slate-500 text-[10px]"></i><span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span id="statusText">Initialisiere...</span>
         </span>
-        <span id="pointCount" class="bg-slate-800 px-2 py-0.5 rounded-md text-[10px] text-slate-300 font-mono font-bold">0 Punkte</span>
+        <span class="flex items-center gap-1"><span id="pointCount" class="bg-slate-800 px-2 py-0.5 rounded-md text-[10px] text-slate-300 font-mono font-bold">0 Punkte</span><button id="legendToggle" type="button" title="Legende ein-/ausblenden" onpointerdown="event.stopPropagation()" onclick="toggleLegend()" style="background:#e2e8f0;color:#0f172a" class="w-8 h-8 rounded-lg shrink-0"><i class="fa-solid fa-chevron-up"></i></button></span>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-300 pt-0.5">
+      <div id="legendGrid" class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-300 pt-0.5">
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0"></span> Unterflurhydrant</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span> Überflurhydrant</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span> Flachspiegelbrunnen</div>
@@ -1097,7 +1097,7 @@
     let offlineQueue = JSON.parse(localStorage.getItem('ffw_schmogrow_queue') || '[]');
     let sentNotes = JSON.parse(localStorage.getItem('ffw_schmogrow_sent') || '[]');
     function saveQueue(){ try { localStorage.setItem('ffw_schmogrow_queue', JSON.stringify(offlineQueue)); return true; } catch(e){ showToast('Speicher voll – bitte zuerst senden oder exportieren','fa-triangle-exclamation'); return false; } }
-    const APP_VERSION = '2026-11-23 historie-fotoseite';
+    const APP_VERSION = '2026-11-25 legende-klappbar';
     const reportKey = () => (currentWehr() || {}).reportKey || '';
     const OSMW = 'https://www.openstreetmap.org/';
     let digestLog = JSON.parse(localStorage.getItem('ffw_schmogrow_digest') || '[]');
@@ -1180,7 +1180,7 @@
     function renderSentNotes(){ renderDigestInfo(); const el=document.getElementById('sentNotesList'); if(!el) return; el.innerHTML = sentNotes.length ? sentNotes.slice(0,30).map(n=>`<a href="https://www.openstreetmap.org/note/${n.id}" target="_blank" rel="noopener" class="block text-cyan-400 underline">Notiz #${n.id} – ${new Date(n.ts).toLocaleString('de-DE')}</a>`).join('') : '<p class="italic text-slate-500">Noch keine Notizen gesendet.</p>'; }
 
     window.addEventListener('DOMContentLoaded', () => {
-      initMap(); initLegendDrag(); initWehr(); swRender(); loadAmtBurgData(false); updateQueueBadge();
+      initMap(); initLegendDrag(); paintLegend(); initWehr(); swRender(); loadAmtBurgData(false); updateQueueBadge();
       setTimeout(checkDigest, 3000); setTimeout(maybeIntro, 2200); setTimeout(lowCheck, 4000); setTimeout(checkUpdate, 8000); setInterval(checkUpdate, 600000); initLegendFilter();
       document.addEventListener('visibilitychange', () => { if (document.hidden) leaveSync(); else checkUpdate(); });
       window.addEventListener('pagehide', leaveSync);
@@ -1200,6 +1200,15 @@
       addEventListener('resize',()=>{ const r=box.getBoundingClientRect(); place(r.left,r.top); });
     }
 
+    function paintLegend(){
+      let c = false; try { c = localStorage.getItem('ffw_legend_collapsed') === '1'; } catch(e){}
+      document.getElementById('legendGrid').classList.toggle('hidden', c);
+      document.querySelector('#legendToggle i').className = 'fa-solid fa-chevron-' + (c ? 'down' : 'up');
+    }
+    function toggleLegend(){
+      let c = false; try { c = localStorage.getItem('ffw_legend_collapsed') === '1'; localStorage.setItem('ffw_legend_collapsed', c ? '0' : '1'); } catch(e){}
+      paintLegend();
+    }
     function initMap() {
       map = L.map('map', {
         center: getStart(),
@@ -2476,6 +2485,7 @@
       { i: 'fa-shield-halved', t: 'Gut zu wissen', b: 'Die App sichert sich selbst (Menü → Automatische Sicherungen). Die <b>Karte</b> kannst du vorher offline laden. Unter dem Protokoll unterschreibst du mit dem Finger. Hilfe, Datenschutz und diese Einführung stehen im Menü.' }
     ];
     const CHANGES = [
+      { v: '2026-11-25 legende-klappbar', items: ['Legende lässt sich mit dem Pfeil zuklappen, die Auswahl bleibt gespeichert'] },
       { v: '2026-11-23 historie-fotoseite', items: ['Frühjahr und Herbst werden getrennt in der Historie gespeichert (neue Datenbankregeln nötig)', 'Fotos der Brunnen erscheinen auf einer eigenen Seite im Ausdruck'] },
       { v: '2026-11-23 auswertung', items: ['Auswertung und Bericht je Ortsteil: auffällige Brunnen, Mängelliste mit Haken, Druck als Bericht', 'Nächster offener Brunnen (Menü oder Hinweisbalken)'] },
       { v: '2026-11-23 druck-korrigiert', items: ['Druck des Prüfprotokolls passt jetzt auf A4 quer, nichts ist mehr verschoben'] },
