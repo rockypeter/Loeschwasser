@@ -263,16 +263,12 @@
     @media print {
       #protoSheet.print-open, .print-open#protoModal #protoSheet, #protoSheet, #blankModal .sheet { max-width:none !important; width:100% !important; }
       #protoSheet h2 { display:none !important; }
-      #protoSheet table { min-width:0 !important; width:100% !important; table-layout:fixed; font-size:9px !important; }
-      #protoSheet th, #protoSheet td { padding:3px !important; overflow-wrap:anywhere; }
-      #protoSheet :is(input,select,textarea) { font-size:9px !important; min-height:0 !important; padding:0 !important; min-width:0 !important; width:100% !important; }
-      #protoSheet th:nth-child(1) { width:4%; } #protoSheet th:nth-child(2) { width:17%; } #protoSheet th:nth-child(3) { width:8%; } #protoSheet th:nth-child(4) { width:8%; }
-      #protoSheet th:nth-child(5) { width:14%; } #protoSheet th:nth-child(6) { width:6%; } #protoSheet th:nth-child(7) { width:7%; } #protoSheet th:nth-child(8) { width:6%; }
-      #protoSheet th:nth-child(9) { width:6%; } #protoSheet th:nth-child(10) { width:8%; } #protoSheet th:nth-child(11) { width:12%; } #protoSheet th:nth-child(12) { width:4%; }
     }
     /* Fotoseite: nur im Ausdruck */
     #photoPage { display:none; }
     @media print { #photoPage.has { display:grid; grid-template-columns:repeat(3,1fr); gap:6mm; page-break-before:always; } #photoPage figure { margin:0; break-inside:avoid; } #photoPage img { width:100%; height:60mm; object-fit:cover; } #photoPage figcaption { font-size:10px; } }
+    #printTable { display:none; }
+    @media print { #printTable { display:block; } #protoTable { display:none !important; } #printTable tr { break-inside:avoid; } #printTable thead { display:table-header-group; } }
   </style>
 </head>
 <body class="flex flex-col h-full w-full relative">
@@ -340,6 +336,7 @@
 
     <button id="btnEinsatz" onclick="openEinsatz()" title="Wasser in der Nähe" class="hidden w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-fire text-xl"></i></button>
     <button id="btnPerf" onclick="togglePerf()" title="Leistung anzeigen" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-gauge-high text-xl"></i></button>
+    <button id="btnLegend" onclick="toggleLegend()" title="Legende ein-/ausblenden" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-list-ul text-xl"></i></button>
     <button id="btnCover" onclick="toggleCover()" title="Versorgung 300 m" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-bullseye text-xl"></i></button>
     <!-- Map Layer Switcher (Satellit / Karte) -->
     <button onclick="toggleMapLayer()" title="Kartentyp wechseln" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur">
@@ -355,7 +352,7 @@
           <i class="fa-solid fa-grip-vertical text-slate-500 text-[10px]"></i><span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span id="statusText">Initialisiere...</span>
         </span>
-        <span class="flex items-center gap-1"><span id="pointCount" class="bg-slate-800 px-2 py-0.5 rounded-md text-[10px] text-slate-300 font-mono font-bold">0 Punkte</span><button id="legendToggle" type="button" title="Legende ein-/ausblenden" onpointerdown="event.stopPropagation()" onclick="toggleLegend()" style="background:#e2e8f0;color:#0f172a" class="w-8 h-8 rounded-lg shrink-0"><i class="fa-solid fa-chevron-up"></i></button></span>
+        <span class="flex items-center gap-1"><span id="pointCount" class="bg-slate-800 px-2 py-0.5 rounded-md text-[10px] text-slate-300 font-mono font-bold">0 Punkte</span><button id="legendToggle" type="button" title="Legende ausblenden" onpointerdown="event.stopPropagation()" onclick="toggleLegend()" style="background:#e2e8f0;color:#0f172a" class="w-8 h-8 rounded-lg shrink-0"><i class="fa-solid fa-xmark"></i></button></span>
       </div>
 
       <div id="legendGrid" class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-300 pt-0.5">
@@ -517,7 +514,8 @@
           <div style="display:flex;align-items:center;gap:8px"><button type="button" onclick="protoGo(-1)" title="Vorheriger Brunnen"><i class="fa-solid fa-chevron-left"></i></button><div id="protoNavTxt" style="flex:1;text-align:center;font-weight:700;font-size:14px"></div><button type="button" onclick="protoGo(1)" title="Nächster Brunnen"><i class="fa-solid fa-chevron-right"></i></button></div>
           <div style="height:6px;background:#e2e8f0;border-radius:3px;margin-top:6px"><div id="protoNavBar" style="height:6px;border-radius:3px;background:#16a34a;width:0"></div></div>
         </div>
-        <table class="w-full border-collapse min-w-[1180px]">
+        <div id="printTable"></div>
+        <table id="protoTable" class="w-full border-collapse min-w-[1180px]">
           <thead><tr class="bg-slate-200 text-left">
             <th class="p-1.5 border border-slate-400 w-8">Nr.</th><th class="p-1.5 border border-slate-400">Flachspiegelbrunnen / Ortsangabe</th><th class="p-1.5 border border-slate-400">Datum</th><th class="p-1.5 border border-slate-400">Pumpe</th><th class="p-1.5 border border-slate-400 min-w-[200px]">Aufbau (Strahlrohre)</th><th class="p-1.5 border border-slate-400 w-20">Prüfzeit (min)</th><th class="p-1.5 border border-slate-400 w-20">Leistung (l/min)</th><th class="p-1.5 border border-slate-400 w-20">Eingangs&shy;druck (bar)</th><th class="p-1.5 border border-slate-400 w-20">Ausgangs&shy;druck (bar)</th><th class="p-1.5 border border-slate-400">Prüfer</th><th class="p-1.5 border border-slate-400 min-w-[190px]">Anmerkung</th><th class="p-1.5 border border-slate-400 w-20">Foto</th><th class="no-print border border-slate-400 w-8"></th>
           </tr></thead>
@@ -1097,7 +1095,7 @@
     let offlineQueue = JSON.parse(localStorage.getItem('ffw_schmogrow_queue') || '[]');
     let sentNotes = JSON.parse(localStorage.getItem('ffw_schmogrow_sent') || '[]');
     function saveQueue(){ try { localStorage.setItem('ffw_schmogrow_queue', JSON.stringify(offlineQueue)); return true; } catch(e){ showToast('Speicher voll – bitte zuerst senden oder exportieren','fa-triangle-exclamation'); return false; } }
-    const APP_VERSION = '2026-11-25 legende-klappbar';
+    const APP_VERSION = '2026-11-26 druck-hochformat';
     const reportKey = () => (currentWehr() || {}).reportKey || '';
     const OSMW = 'https://www.openstreetmap.org/';
     let digestLog = JSON.parse(localStorage.getItem('ffw_schmogrow_digest') || '[]');
@@ -1197,13 +1195,13 @@
       h.addEventListener('pointermove',e=>{ if(drag) place(e.clientX-dx,e.clientY-dy); });
       const end=()=>{ if(!drag) return; drag=false; h.style.cursor='grab'; const r=box.getBoundingClientRect(); try{ localStorage.setItem(KEY,JSON.stringify({x:r.left,y:r.top})); }catch(e){} };
       h.addEventListener('pointerup',end); h.addEventListener('pointercancel',end);
-      addEventListener('resize',()=>{ const r=box.getBoundingClientRect(); place(r.left,r.top); });
+      addEventListener('resize',()=>{ if (box.classList.contains('hidden')) return; const r=box.getBoundingClientRect(); place(r.left,r.top); });
     }
 
     function paintLegend(){
       let c = false; try { c = localStorage.getItem('ffw_legend_collapsed') === '1'; } catch(e){}
-      document.getElementById('legendGrid').classList.toggle('hidden', c);
-      document.querySelector('#legendToggle i').className = 'fa-solid fa-chevron-' + (c ? 'down' : 'up');
+      document.getElementById('legend').classList.toggle('hidden', c);
+      document.getElementById('btnLegend').classList.toggle('on', !c);
     }
     function toggleLegend(){
       let c = false; try { c = localStorage.getItem('ffw_legend_collapsed') === '1'; localStorage.setItem('ffw_legend_collapsed', c ? '0' : '1'); } catch(e){}
@@ -2485,6 +2483,7 @@
       { i: 'fa-shield-halved', t: 'Gut zu wissen', b: 'Die App sichert sich selbst (Menü → Automatische Sicherungen). Die <b>Karte</b> kannst du vorher offline laden. Unter dem Protokoll unterschreibst du mit dem Finger. Hilfe, Datenschutz und diese Einführung stehen im Menü.' }
     ];
     const CHANGES = [
+      { v: '2026-11-26 druck-hochformat', items: ['Legende lässt sich ganz ausblenden (Knopf rechts)', 'Protokoll-Ausdruck im Hochformat A4 mit senkrechten Spaltenköpfen, ohne abgeschnittene Werte'] },
       { v: '2026-11-25 legende-klappbar', items: ['Legende lässt sich mit dem Pfeil zuklappen, die Auswahl bleibt gespeichert'] },
       { v: '2026-11-23 historie-fotoseite', items: ['Frühjahr und Herbst werden getrennt in der Historie gespeichert (neue Datenbankregeln nötig)', 'Fotos der Brunnen erscheinen auf einer eigenen Seite im Ausdruck'] },
       { v: '2026-11-23 auswertung', items: ['Auswertung und Bericht je Ortsteil: auffällige Brunnen, Mängelliste mit Haken, Druck als Bericht', 'Nächster offener Brunnen (Menü oder Hinweisbalken)'] },
@@ -2899,7 +2898,25 @@
     });
 
     // ==================== DRUCKEN, PRÜFSTATUS, FOTOS, LISTE, VERSION ====================
+
+    // Druckfassung des Protokolls: A4 hoch, senkrechte Spaltenköpfe, Werte als reiner Text (nichts wird abgeschnitten)
+    function renderPrintTable(){
+      const box = document.getElementById('printTable'); if (!box) return;
+      const nz = v => String(v || '').replace('.', ','), fd = s => s ? s.split('-').reverse().join('.') : '', sh = { Bm: 'B mit', Bo: 'B ohne', Cm: 'C mit', Co: 'C ohne' };
+      const af = c => { const a = aufbauParse(c); return a === null ? esc(c || '') : a.map(i => i.k === 'S' ? 'Sonst.' + (i.v ? ' ' + i.v + ' l/min' : '') : sh[i.k]).join('<br>'); };
+      const c = 'border:.3mm solid #222;padding:1mm;vertical-align:top;font-size:8.5pt;overflow-wrap:anywhere', hd = t => `<th style="${c};background:#e2e8f0;text-align:left;vertical-align:middle">${t}</th>`;
+      const rot = t => `<th style="${c};background:#e2e8f0;height:30mm;vertical-align:middle;text-align:center"><div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:0 auto;font-weight:700">${t}</div></th>`;
+      const cols = [6, 32, 15, 16, 20, 9, 9, 9, 9, 18, 47];
+      const rows = protoWells.map((pt, i) => { const d = protoData[pt.uid] || {}, ce = v => `<td style="${c};text-align:center">${esc(nz(v))}</td>`;
+        return `<tr style="height:11mm"><td style="${c};text-align:center">${i + 1}</td><td style="${c}"><b>${esc(wellLabel(pt))}</b>${getLoc(pt) ? '<br>' + esc(getLoc(pt)) : ''}</td><td style="${c}">${esc(fd(d.date))}</td><td style="${c}">${esc(d.pump === 'Andere' ? (d.pumpOther || 'Andere') : (d.pump || ''))}</td><td style="${c}">${af(d.aufbau)}</td>${ce(d.zeit)}${ce(d.leistung)}${ce(d.eingang)}${ce(d.ausgang)}<td style="${c}">${esc(d.pruefer || '')}</td><td style="${c}">${esc(d.anm || '')}</td></tr>`; }).join('');
+      box.innerHTML = `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup>${cols.map(w => `<col style="width:${w}mm">`).join('')}</colgroup><thead><tr>${hd('Nr.')}${hd('Brunnen / Ortsangabe')}${hd('Datum')}${hd('Pumpe')}${hd('Aufbau')}${rot('Prüfzeit (min)')}${rot('Leistung (l/min)')}${rot('Eingangsdruck (bar)')}${rot('Ausgangsdruck (bar)')}${hd('Prüfer')}${hd('Anmerkung')}</tr></thead><tbody>${rows}</tbody></table><p style="font-size:8pt;margin-top:2mm">Aufbau: mit = mit Mundstück, ohne = ohne Mundstück. Eingangsdruck am Brunnen negativ (Unterdruck).</p>`;
+    }
     function printSheet(id){
+      if (id === 'protoModal') renderPrintTable();
+      if (id !== 'mapPrintModal') {
+        let st = document.getElementById('pageStyle'); if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
+        st.textContent = `@media print { @page { size: A4 ${['protoModal', 'reportModal'].includes(id) ? 'portrait' : 'landscape'}; margin: 10mm; } }`;
+      }
       document.querySelectorAll('.print-open').forEach(m => m.classList.remove('print-open'));
       const m = document.getElementById(id); m.classList.add('print-open');
       const done = () => { m.classList.remove('print-open'); window.removeEventListener('afterprint', done); };
