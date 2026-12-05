@@ -269,6 +269,9 @@
     @media print { #photoPage.has { display:grid; grid-template-columns:repeat(3,1fr); gap:6mm; page-break-before:always; } #photoPage figure { margin:0; break-inside:avoid; } #photoPage img { width:100%; height:60mm; object-fit:cover; } #photoPage figcaption { font-size:10px; } }
     #printTable { display:none; }
     @media print { #printTable { display:block; } #protoTable { display:none !important; } #printTable tr { break-inside:avoid; } #printTable thead { display:table-header-group; } }
+    #protoSheet thead th:nth-child(7) { background:#fcd34d; }
+    #protoBody td:nth-child(7) { background:#fffbeb; }
+    #protoBody td:nth-child(7) [data-f=leistung] { font-weight:800; }
   </style>
 </head>
 <body class="flex flex-col h-full w-full relative">
@@ -1095,7 +1098,7 @@
     let offlineQueue = JSON.parse(localStorage.getItem('ffw_schmogrow_queue') || '[]');
     let sentNotes = JSON.parse(localStorage.getItem('ffw_schmogrow_sent') || '[]');
     function saveQueue(){ try { localStorage.setItem('ffw_schmogrow_queue', JSON.stringify(offlineQueue)); return true; } catch(e){ showToast('Speicher voll – bitte zuerst senden oder exportieren','fa-triangle-exclamation'); return false; } }
-    const APP_VERSION = '2026-11-26 druck-hochformat';
+    const APP_VERSION = '2026-12-05 leistung-hervorgehoben';
     const reportKey = () => (currentWehr() || {}).reportKey || '';
     const OSMW = 'https://www.openstreetmap.org/';
     let digestLog = JSON.parse(localStorage.getItem('ffw_schmogrow_digest') || '[]');
@@ -1598,8 +1601,8 @@
       const nmx = String(w.name || 'FFW').replace(/^FFW\s*/i, 'Freiwillige Feuerwehr ').trim();
       let b = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #000"><div style="width:56px;height:56px;flex:none">${lg ? lg.innerHTML : ''}</div><div style="flex:1;text-align:center"><div style="font-size:14px">${esc(nmx)} im Amt Burg (Spreewald)</div><div style="font-size:18px;font-weight:800">BERICHT BRUNNENPRÜFUNG ${esc(seasonLabel())}</div><div style="font-size:12px">Ortsteil ${esc(ot)} · Stand ${new Date().toLocaleDateString('de-DE')}</div></div><div style="width:56px;flex:none"></div></div>`;
       b += `<p style="margin:6px 0"><b>${done} von ${wells.length}</b> Brunnen im aktuellen Durchgang geprüft. Durchschnitt: <b>${avg == null ? '-' : fm(avg) + ' l/min'}</b>${vals.length ? ' (niedrigster ' + fm(Math.min(...vals)) + ', höchster ' + fm(Math.max(...vals)) + ')' : ''}. Richtwert ${PERF_SOLL} l/min.</p>`;
-      b += '<h3 style="font-weight:800;margin:10px 0 4px">Auffällige Brunnen (unter Richtwert oder −25 % und mehr)</h3>' + (weak.length ? tab(['Brunnen', 'Leistung l/min', 'Zuvor', 'Änderung'], weak.map(i => `<tr><td style="${td}">${nm(i.p)}</td><td style="${td}">${fm(i.q)}</td><td style="${td}">${i.pq ? fm(i.pq) : '-'}</td><td style="${td}">${i.ch == null ? '-' : (i.ch > 0 ? '+' : '') + i.ch + ' %'}</td></tr>`).join('')) : '<p>Keine auffälligen Brunnen.</p>');
-      b += '<h3 style="font-weight:800;margin:10px 0 4px">Mängel und Anmerkungen</h3>' + (issues.length ? tab(['Erledigt', 'Brunnen', 'Anmerkung'], issues.map(i => { const k = i.p.uid + '|' + i.anm, d = mg[k]; return `<tr><td style="${td};white-space:nowrap"><input type="checkbox" class="no-print" ${d ? 'checked' : ''} onchange="maengelToggle(${jq(k)})" style="width:20px;height:20px"> ${d ? esc(d.split('-').reverse().join('.')) : ''}</td><td style="${td}">${nm(i.p)}</td><td style="${td}">${esc(i.anm)}</td></tr>`; }).join('')) : '<p>Keine Anmerkungen.</p>');
+      b += '<h3 style="font-weight:800;margin:10px 0 4px">Auffällige Flachspiegelbrunnen (unter Richtwert oder −25 % und mehr)</h3>' + (weak.length ? tab(['Flachspiegelbrunnen', 'Leistung l/min', 'Zuvor', 'Änderung'], weak.map(i => `<tr><td style="${td}">${nm(i.p)}</td><td style="${td}">${fm(i.q)}</td><td style="${td}">${i.pq ? fm(i.pq) : '-'}</td><td style="${td}">${i.ch == null ? '-' : (i.ch > 0 ? '+' : '') + i.ch + ' %'}</td></tr>`).join('')) : '<p>Keine auffälligen Brunnen.</p>');
+      b += '<h3 style="font-weight:800;margin:10px 0 4px">Mängel und Anmerkungen</h3>' + (issues.length ? tab(['Erledigt', 'Flachspiegelbrunnen', 'Anmerkung'], issues.map(i => { const k = i.p.uid + '|' + i.anm, d = mg[k]; return `<tr><td style="${td};white-space:nowrap"><input type="checkbox" class="no-print" ${d ? 'checked' : ''} onchange="maengelToggle(${jq(k)})" style="width:20px;height:20px"> ${d ? esc(d.split('-').reverse().join('.')) : ''}</td><td style="${td}">${nm(i.p)}</td><td style="${td}">${esc(i.anm)}</td></tr>`; }).join('')) : '<p>Keine Anmerkungen.</p>');
       b += '<div style="margin-top:22px;width:300px;border-top:1px solid #475569;font-size:11px;padding-top:2px">F.d.R.d.A. Unterschrift (Maschinist / Gruppenführer)</div>';
       document.getElementById('reportBody').innerHTML = b;
     }
@@ -1629,12 +1632,12 @@
       const ot = document.getElementById('blankOt').value, w = currentWehr() || {}, lg = document.getElementById('headerLogo');
       const wells = ot ? existingWaterPoints.filter(p => isShallow(p) && ortsteilOf(p) === ot).sort((a, b) => (wellLabel(a) + ' ' + getLoc(a)).localeCompare(wellLabel(b) + ' ' + getLoc(b), 'de', { numeric: true }) || a.lat - b.lat) : [];
       const nm = String(w.name || 'FFW').replace(/^FFW\s*/i, 'Freiwillige Feuerwehr ').trim(), c = 'border:1px solid #475569;padding:4px;height:34px;vertical-align:top';
-      const head = ['Nr.', 'Brunnen / Ortsangabe', 'Datum', 'Pumpe', 'Aufbau (Strahlrohre)', 'Prüfzeit (min)', 'Leistung (l/min)', 'Eingang (bar)', 'Ausgang (bar)', 'Prüfer', 'Anmerkung'];
+      const head = ['Nr.', 'Flachspiegelbrunnen / Ortsangabe', 'Datum', 'Pumpe', 'Aufbau (Strahlrohre)', 'Prüfzeit (min)', 'Leistung (l/min)', 'Eingang (bar)', 'Ausgang (bar)', 'Prüfer', 'Anmerkung'];
       const rows = wells.length ? wells.length + 3 : 15;
       let t = '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:#e2e8f0;text-align:left">' + head.map(x => `<th style="border:1px solid #475569;padding:4px">${x}</th>`).join('') + '</tr></thead><tbody>';
       for (let i = 0; i < rows; i++) { const p = wells[i]; t += `<tr><td style="${c};text-align:center">${i + 1}</td><td style="${c}">${p ? '<b>' + esc(wellLabel(p)) + '</b>' + (getLoc(p) ? '<br>' + esc(getLoc(p)) : '') : ''}</td>` + '<td style="' + c + '"></td>'.repeat(9) + '</tr>'; }
       t += '</tbody></table>';
-      document.getElementById('blankBody').innerHTML = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #000"><div style="width:64px;height:64px;flex:none">${lg ? lg.innerHTML : ''}</div><div style="flex:1;text-align:center"><div style="font-size:15px">${esc(nm)} im Amt Burg (Spreewald)</div><div style="font-size:20px;font-weight:800">BRUNNENPRÜFPROTOKOLL vom ____________</div><div style="font-size:12px">Ortsteil ${esc(ot || '____________')}</div></div><div style="width:64px;flex:none"></div></div>${t}<p style="margin-top:6px;font-size:11px">Aufbau: B oder C, m = mit Mundstück, o = ohne Mundstück (z. B. Bm + Co). Eingangsdruck am Brunnen negativ (Unterdruck).</p><div style="margin-top:18px;display:flex;gap:40px"><div style="flex:1;border-top:1px solid #475569;font-size:11px;padding-top:2px">F.d.R.d.A. Unterschrift (Maschinist / Gruppenführer)</div><div style="width:160px;border-top:1px solid #475569;font-size:11px;padding-top:2px">Datum</div></div>`;
+      document.getElementById('blankBody').innerHTML = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #000"><div style="width:64px;height:64px;flex:none">${lg ? lg.innerHTML : ''}</div><div style="flex:1;text-align:center"><div style="font-size:15px">${esc(nm)} im Amt Burg (Spreewald)</div><div style="font-size:20px;font-weight:800">PRÜFPROTOKOLL FLACHSPIEGELBRUNNEN vom ____________</div><div style="font-size:12px">Ortsteil ${esc(ot || '____________')}</div></div><div style="width:64px;flex:none"></div></div>${t}<p style="margin-top:6px;font-size:11px">Aufbau: B oder C, m = mit Mundstück, o = ohne Mundstück (z. B. Bm + Co). Eingangsdruck am Flachspiegelbrunnen negativ (Unterdruck).</p><div style="margin-top:18px;display:flex;gap:40px"><div style="flex:1;border-top:1px solid #475569;font-size:11px;padding-top:2px">F.d.R.d.A. Unterschrift (Maschinist / Gruppenführer)</div><div style="width:160px;border-top:1px solid #475569;font-size:11px;padding-top:2px">Datum</div></div>`;
     }
     function protoMore(btn){ const tr = btn.closest('tr'); btn.textContent = tr.classList.toggle('pmore') ? 'Weniger' : 'Mehr'; }
     function protoSwitch(ot){ protoFocus = ''; loadProtocol(ot); }
@@ -2421,7 +2424,7 @@
       const w = currentWehr() || {}, nm = String(w.name || 'FFW').replace(/^FFW\s*/i, 'Freiwillige Feuerwehr ').trim();
       const cnt = {}; Object.values(protoData || {}).forEach(d => { if (d && d.date) cnt[d.date] = (cnt[d.date] || 0) + 1; });
       const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || todayISO(), lg = document.getElementById('headerLogo');
-      el.innerHTML = `<div style="width:64px;height:64px;flex:none">${lg ? lg.innerHTML : ''}</div><div style="flex:1;text-align:center"><div style="font-size:15px">${esc(nm)} im Amt Burg (Spreewald)</div><div style="font-size:20px;font-weight:800;letter-spacing:.03em">BRUNNENPRÜFPROTOKOLL vom ${esc(top.split('-').reverse().join('.'))}</div><div style="font-size:12px">Ortsteil ${esc(protoOt || '')}</div></div><div style="width:64px;flex:none"></div>`;
+      el.innerHTML = `<div style="width:64px;height:64px;flex:none">${lg ? lg.innerHTML : ''}</div><div style="flex:1;text-align:center"><div style="font-size:15px">${esc(nm)} im Amt Burg (Spreewald)</div><div style="font-size:20px;font-weight:800;letter-spacing:.03em">PRÜFPROTOKOLL FLACHSPIEGELBRUNNEN vom ${esc(top.split('-').reverse().join('.'))}</div><div style="font-size:12px">Ortsteil ${esc(protoOt || '')}</div></div><div style="width:64px;flex:none"></div>`;
     }
     // ---- Prüfernamen als Schnelltasten ----
     function namesGet(){
@@ -2483,6 +2486,7 @@
       { i: 'fa-shield-halved', t: 'Gut zu wissen', b: 'Die App sichert sich selbst (Menü → Automatische Sicherungen). Die <b>Karte</b> kannst du vorher offline laden. Unter dem Protokoll unterschreibst du mit dem Finger. Hilfe, Datenschutz und diese Einführung stehen im Menü.' }
     ];
     const CHANGES = [
+      { v: '2026-12-05 leistung-hervorgehoben', items: ['Im Protokoll heißt es überall Flachspiegelbrunnen', 'Spalte Leistung ist hervorgehoben (gelb, fett)'] },
       { v: '2026-11-26 druck-hochformat', items: ['Legende lässt sich ganz ausblenden (Knopf rechts)', 'Protokoll-Ausdruck im Hochformat A4 mit senkrechten Spaltenköpfen, ohne abgeschnittene Werte'] },
       { v: '2026-11-25 legende-klappbar', items: ['Legende lässt sich mit dem Pfeil zuklappen, die Auswahl bleibt gespeichert'] },
       { v: '2026-11-23 historie-fotoseite', items: ['Frühjahr und Herbst werden getrennt in der Historie gespeichert (neue Datenbankregeln nötig)', 'Fotos der Brunnen erscheinen auf einer eigenen Seite im Ausdruck'] },
@@ -2597,7 +2601,7 @@
     applyTheme();
     // ---- Protokoll am Handy: eine Karte pro Brunnen, Wischen, große Tasten ----
     let protoIdx = 0;
-    const PROTO_LBL = ['Nr.', 'Brunnen / Ortsangabe', 'Datum', 'Pumpe', 'Aufbau (Strahlrohre)', 'Prüfzeit (min)', 'Leistung (l/min)', 'Eingangsdruck (bar)', 'Ausgangsdruck (bar)', 'Prüfer', 'Anmerkung', 'Foto', ''];
+    const PROTO_LBL = ['Nr.', 'Flachspiegelbrunnen / Ortsangabe', 'Datum', 'Pumpe', 'Aufbau (Strahlrohre)', 'Prüfzeit (min)', 'Leistung (l/min)', 'Eingangsdruck (bar)', 'Ausgangsdruck (bar)', 'Prüfer', 'Anmerkung', 'Foto', ''];
     function labelCells(){ document.querySelectorAll('#protoBody tr[data-uid]').forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.label = PROTO_LBL[i] || ''; })); }
     function addSteppers(){
       const cfg = { zeit: 0.5, ausgang: 0.5, eingang: 0.05 };
@@ -2629,7 +2633,7 @@
     function navUpdate(){
       const el = document.getElementById('protoNavTxt'); if (!el) return;
       const n = protoWells.length, d = protoWells.filter(p => isTestedNow(p.uid)).length;
-      el.textContent = n ? `Brunnen ${protoIdx + 1} von ${n} · ${d} geprüft` : 'Keine Brunnen';
+      el.textContent = n ? `Flachspiegelbrunnen ${protoIdx + 1} von ${n} · ${d} geprüft` : 'Keine Flachspiegelbrunnen';
       const bar = document.getElementById('protoNavBar'); if (bar) bar.style.width = n ? Math.round(100 * d / n) + '%' : '0%';
     }
     (function(){
@@ -2908,8 +2912,8 @@
       const rot = t => `<th style="${c};background:#e2e8f0;height:30mm;vertical-align:middle;text-align:center"><div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:0 auto;font-weight:700">${t}</div></th>`;
       const cols = [6, 32, 15, 16, 20, 9, 9, 9, 9, 18, 47];
       const rows = protoWells.map((pt, i) => { const d = protoData[pt.uid] || {}, ce = v => `<td style="${c};text-align:center">${esc(nz(v))}</td>`;
-        return `<tr style="height:11mm"><td style="${c};text-align:center">${i + 1}</td><td style="${c}"><b>${esc(wellLabel(pt))}</b>${getLoc(pt) ? '<br>' + esc(getLoc(pt)) : ''}</td><td style="${c}">${esc(fd(d.date))}</td><td style="${c}">${esc(d.pump === 'Andere' ? (d.pumpOther || 'Andere') : (d.pump || ''))}</td><td style="${c}">${af(d.aufbau)}</td>${ce(d.zeit)}${ce(d.leistung)}${ce(d.eingang)}${ce(d.ausgang)}<td style="${c}">${esc(d.pruefer || '')}</td><td style="${c}">${esc(d.anm || '')}</td></tr>`; }).join('');
-      box.innerHTML = `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup>${cols.map(w => `<col style="width:${w}mm">`).join('')}</colgroup><thead><tr>${hd('Nr.')}${hd('Brunnen / Ortsangabe')}${hd('Datum')}${hd('Pumpe')}${hd('Aufbau')}${rot('Prüfzeit (min)')}${rot('Leistung (l/min)')}${rot('Eingangsdruck (bar)')}${rot('Ausgangsdruck (bar)')}${hd('Prüfer')}${hd('Anmerkung')}</tr></thead><tbody>${rows}</tbody></table><p style="font-size:8pt;margin-top:2mm">Aufbau: mit = mit Mundstück, ohne = ohne Mundstück. Eingangsdruck am Brunnen negativ (Unterdruck).</p>`;
+        return `<tr style="height:11mm"><td style="${c};text-align:center">${i + 1}</td><td style="${c}"><b>${esc(wellLabel(pt))}</b>${getLoc(pt) ? '<br>' + esc(getLoc(pt)) : ''}</td><td style="${c}">${esc(fd(d.date))}</td><td style="${c}">${esc(d.pump === 'Andere' ? (d.pumpOther || 'Andere') : (d.pump || ''))}</td><td style="${c}">${af(d.aufbau)}</td>${ce(d.zeit)}${ce(d.leistung).replace('text-align:center', 'text-align:center;font-weight:800;font-size:10.5pt;background:#fef3c7')}${ce(d.eingang)}${ce(d.ausgang)}<td style="${c}">${esc(d.pruefer || '')}</td><td style="${c}">${esc(d.anm || '')}</td></tr>`; }).join('');
+      box.innerHTML = `<table style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup>${cols.map(w => `<col style="width:${w}mm">`).join('')}</colgroup><thead><tr>${hd('Nr.')}${hd('Flachspiegelbrunnen / Ortsangabe')}${hd('Datum')}${hd('Pumpe')}${hd('Aufbau')}${rot('Prüfzeit (min)')}${rot('Leistung (l/min)').replace('background:#e2e8f0', 'background:#fcd34d')}${rot('Eingangsdruck (bar)')}${rot('Ausgangsdruck (bar)')}${hd('Prüfer')}${hd('Anmerkung')}</tr></thead><tbody>${rows}</tbody></table><p style="font-size:8pt;margin-top:2mm">Aufbau: mit = mit Mundstück, ohne = ohne Mundstück. Eingangsdruck am Flachspiegelbrunnen negativ (Unterdruck).</p>`;
     }
     function printSheet(id){
       if (id === 'protoModal') renderPrintTable();
