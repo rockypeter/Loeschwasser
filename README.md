@@ -9,8 +9,8 @@ kontrastreich für draußen (Menü → Werkzeuge → Darstellung: Normal, Hochko
 - Legende antippen blendet eine Art aus oder ein. Punkte außerhalb des Amts erscheinen klein und blass.
 - Ring um Flachspiegelbrunnen: **grün** = im aktuellen Durchgang geprüft, **orange** = offen (pulsiert, abschaltbar im Menü).
 - Tipp auf eine Stelle öffnet ein Info-Blatt mit Angaben, Steckbrief (Leistungsverlauf, Foto, Zufahrt) und Route.
-- Schalter rechts: Ortung, Neu laden, Einsatzmodus (nur Schmogrow), Leistung (nach l/min oder Änderung zum Vorjahr),
-  Versorgung (300-m-Kreise), Karte/Luftbild.
+- Schalter rechts: Ortung, Karte/Luftbild, Einsatzmodus (nur Schmogrow) und „⋮“. Dahinter liegen Neu laden, Legende ein/aus,
+  Leistung (nach l/min oder Änderung zum Vorjahr) und Versorgung (300-m-Kreise).
 - Menü → Karte offline laden speichert die OSM-Karte der eigenen Ortsteile (einmal im WLAN).
 
 ## Zuständigkeit
@@ -47,6 +47,15 @@ Menü → Prüfprotokolle → Ortsteil. Am Handy eine Karte pro Brunnen (Wischen
 Nennwerte bei 5 bar: B mit Mundstück 400, B ohne 800, C mit 100, C ohne 200 l/min. Bei anderem Druck gilt
 `Q = Nennwert × √(Druck ÷ 5)`, als Druck zählt der Ausgangsdruck. Strahlrohre werden addiert, „Sonstiges“ unverändert.
 Richtwert für die Färbung: 800 l/min.
+
+## Weitere Funktionen
+- **Menü:** In einklappbaren Gruppen (Prüfprotokolle, Senden und Daten, Listen und Karten, Werkzeuge, Sicherung, Hilfe, Technik).
+- **PDF:** Im Protokoll unter „Mehr“: „Als PDF teilen“ (Teilen-Menü des Handys) oder „PDF speichern“, mit Unterschrift und Fotoseite.
+  Die PDF-Bibliothek (jsPDF) wird mit der Seite ausgeliefert; ohne sie fällt das Teilen auf Text zurück.
+- **Auswertung und Bericht:** Auffällige Brunnen, Mängelliste mit Haken, Druck als Bericht je Ortsteil.
+- **Versorgungslücken suchen:** Markiert im Kartenausschnitt Gebäude ohne Löschwasserstelle im 300-m-Umkreis (Gebäudedaten aus OSM).
+- **Nächster offener Brunnen**, **Rückgängig** (letzte Eingaben, 10 Minuten) und **Foto verpixeln** (Gesichter automatisch, wo der Browser es kann, sonst von Hand).
+- **Start-Verknüpfungen:** App-Symbol lange drücken für Protokoll, Nächster Brunnen und Einsatz.
 
 ## Sync zwischen den Trupps
 Menü → Protokoll-Sync, einmal mit dem Passwort der Wehr anmelden (läuft nach 12 Stunden ab). Danach erscheinen Eingaben

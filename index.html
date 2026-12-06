@@ -106,8 +106,8 @@
       #btnNewPointToggle { font-size:13px !important; box-shadow:none !important; }
 
       /* Karten-Buttons */
-      .right-3.top-16 > button { width:52px !important; height:52px !important; background:#fff !important; border:2px solid #475569 !important; box-shadow:0 1px 4px rgba(0,0,0,.25) !important; }
-      .right-3.top-16 > button i { color:#0f172a !important; }
+      .right-3.top-16 button { width:52px !important; height:52px !important; background:#fff !important; border:2px solid #475569 !important; box-shadow:0 1px 4px rgba(0,0,0,.25) !important; }
+      .right-3.top-16 button i { color:#0f172a !important; }
       .leaflet-control-zoom a { width:40px !important; height:40px !important; line-height:40px !important; font-size:20px !important; color:#0f172a !important; }
 
       /* Legende */
@@ -178,7 +178,7 @@
       @media print { #protoBody input::placeholder { color: transparent !important; } }
       .perf-tip { background:transparent !important; border:0 !important; box-shadow:none !important; color:#0f172a !important; font:800 9px/1 sans-serif !important; padding:0 !important; text-shadow:0 0 2px #fff; }
     .perf-tip::before { display:none !important; }
-    .right-3.top-16 > button.on { background:#fde68a !important; border-color:#b45309 !important; }
+    .right-3.top-16 button.on { background:#fde68a !important; border-color:#b45309 !important; }
     #btnEinsatz { background:#b91c1c !important; border-color:#7f1d1d !important; }
     #btnEinsatz i { color:#fff !important; }
       :is(#formModal,#fbModal) button.mic-on { background:#dc2626 !important; color:#fff !important; border-color:#dc2626 !important; }
@@ -215,7 +215,7 @@
     html.fs1 #sheet { font-size:15px; } html.fs2 #sheet { font-size:17px; }
     html.hc header { border-bottom:4px solid #000 !important; }
     html.hc header h1, html.hc footer, html.hc footer * { color:#000 !important; }
-    html.hc #legend > div, html.hc .right-3.top-16 > button, html.hc .leaflet-popup-content-wrapper, html.hc #sheet, html.hc .mi { border:3px solid #000 !important; }
+    html.hc #legend > div, html.hc .right-3.top-16 button, html.hc .leaflet-popup-content-wrapper, html.hc #sheet, html.hc .mi { border:3px solid #000 !important; }
     html.hc #legend .text-slate-200, html.hc #legend .text-slate-300, html.hc #legend .text-slate-400, html.hc #sheet .text-slate-300, html.hc #sheet .text-slate-400, html.hc #sheet .text-slate-500, html.hc .msec, html.hc #sideMenu .text-slate-400, html.hc .pt-lbl { color:#000 !important; }
     html.hc .pt-lbl { font-size:13px; }
     html.hc #protoSheet :is(input,select,textarea) { border:2px solid #000 !important; }
@@ -272,6 +272,12 @@
     #protoSheet thead th:nth-child(7) { background:#fcd34d; }
     #protoBody td:nth-child(7) { background:#fffbeb; }
     #protoBody td:nth-child(7) [data-f=leistung] { font-weight:800; }
+    /* Ruhigere Optik: Menü-Gruppen einklappbar */
+    .msecd > summary { cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; padding:.55rem .25rem; border-bottom:1px solid #334155; }
+    .msecd > summary::-webkit-details-marker { display:none; }
+    .msecd > summary::after { content:'›'; font-size:1.3rem; line-height:1; transition:transform .15s; }
+    .msecd[open] > summary::after { transform:rotate(90deg); }
+    @media screen { .msecd > summary { border-bottom-color:#e2e8f0; } .mi { min-height:48px; font-size:.95rem; } }
   </style>
 </head>
 <body class="flex flex-col h-full w-full relative">
@@ -333,18 +339,21 @@
     </button>
 
     <!-- OSM Reload Button -->
-    <button onclick="loadAmtBurgData(true)" title="Daten manuell neu laden" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur">
-      <i id="reloadIcon" class="fa-solid fa-arrows-rotate text-xl text-amber-400"></i>
-    </button>
 
     <button id="btnEinsatz" onclick="openEinsatz()" title="Wasser in der Nähe" class="hidden w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-fire text-xl"></i></button>
-    <button id="btnPerf" onclick="togglePerf()" title="Leistung anzeigen" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-gauge-high text-xl"></i></button>
-    <button id="btnLegend" onclick="toggleLegend()" title="Legende ein-/ausblenden" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-list-ul text-xl"></i></button>
-    <button id="btnCover" onclick="toggleCover()" title="Versorgung 300 m" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-bullseye text-xl"></i></button>
     <!-- Map Layer Switcher (Satellit / Karte) -->
     <button onclick="toggleMapLayer()" title="Kartentyp wechseln" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur">
       <i id="layerIcon" class="fa-solid fa-map text-xl text-amber-400"></i>
     </button>
+    <button id="btnMore" onclick="toggleMapMore()" title="Weitere Ansichten" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-ellipsis-vertical text-xl"></i></button>
+    <div id="mapMore" class="hidden flex flex-col gap-2">
+    <button onclick="loadAmtBurgData(true)" title="Daten manuell neu laden" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur">
+      <i id="reloadIcon" class="fa-solid fa-arrows-rotate text-xl text-amber-400"></i>
+    </button>
+    <button id="btnPerf" onclick="togglePerf()" title="Leistung anzeigen" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-gauge-high text-xl"></i></button>
+    <button id="btnCover" onclick="toggleCover()" title="Versorgung 300 m" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-bullseye text-xl"></i></button>
+    <button id="btnLegend" onclick="toggleLegend()" title="Legende ein-/ausblenden" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-list-ul text-xl"></i></button>
+    </div>
   </div>
 
   <!-- STATUS OVERLAY -->
@@ -476,6 +485,16 @@
     </div>
   </div>
 
+  <!-- FOTO VERPIXELN -->
+  <div id="blurModal" class="hidden fixed inset-0 z-[575] bg-slate-950/80 flex items-center justify-center p-2">
+    <div class="bg-white text-slate-900 rounded-2xl w-full max-w-lg p-3 space-y-2 shadow-2xl max-h-[94vh] overflow-auto">
+      <div class="flex items-center"><h2 class="font-extrabold flex-1">Foto verpixeln</h2><button onclick="toggleModal('blurModal')" class="w-9 h-9 rounded-full bg-slate-200 font-bold">✕</button></div>
+      <p class="text-xs text-slate-600">Mit dem Finger Rechtecke über Gesichter oder Kennzeichen ziehen, sie werden unkenntlich.</p>
+      <canvas id="blurCanvas" style="width:100%;touch-action:none;border:2px solid #475569;border-radius:12px"></canvas>
+      <div class="flex gap-2"><button onclick="blurReset()" class="flex-1 py-3 bg-slate-200 rounded-xl font-bold">Zurücksetzen</button><button onclick="blurSave()" class="flex-1 py-3 bg-red-600 text-white rounded-xl font-extrabold">Speichern</button></div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="hidden fixed bottom-10 left-1/2 -translate-x-1/2 z-[700] bg-slate-900 border border-slate-700 text-slate-100 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2">
     <i id="toastIcon" class="fa-solid fa-info-circle text-cyan-400"></i>
@@ -497,7 +516,7 @@
     <div id="protoSheet" class="sheet bg-white text-slate-900 rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="no-print flex flex-wrap items-center gap-2 px-3 py-2 bg-slate-100 border-b border-slate-300 shrink-0">
         <button onclick="printSheet('protoModal')" class="px-3 py-1.5 bg-red-600 text-white rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-print"></i>Drucken / PDF</button>
-        <details id="protoMoreMenu" class="relative"><summary class="px-3 py-1.5 bg-slate-200 text-slate-800 rounded-lg font-bold text-xs cursor-pointer list-none"><i class="fa-solid fa-ellipsis"></i> Mehr</summary><div onclick="this.closest('details').open=false" class="absolute left-0 z-20 mt-1 flex flex-col gap-1 p-2 bg-white border border-slate-300 rounded-xl shadow-lg w-56"><button onclick="protoCsv()" class="px-3 py-1.5 bg-slate-700 text-white rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-csv"></i>CSV speichern</button>
+        <details id="protoMoreMenu" class="relative"><summary class="px-3 py-1.5 bg-slate-200 text-slate-800 rounded-lg font-bold text-xs cursor-pointer list-none"><i class="fa-solid fa-ellipsis"></i> Mehr</summary><div onclick="this.closest('details').open=false" class="absolute left-0 z-20 mt-1 flex flex-col gap-1 p-2 bg-white border border-slate-300 rounded-xl shadow-lg w-56"><button type="button" onclick="undoLast()" class="px-3 py-1.5 bg-slate-200 text-slate-800 rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-rotate-left"></i>Letzte Eingabe zurück</button><button type="button" onclick="protoPdf(true)" class="px-3 py-1.5 bg-slate-200 text-slate-800 rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-share-nodes"></i>Als PDF teilen</button><button type="button" onclick="protoPdf(false)" class="px-3 py-1.5 bg-slate-200 text-slate-800 rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i>PDF speichern</button><button onclick="protoCsv()" class="px-3 py-1.5 bg-slate-700 text-white rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-csv"></i>CSV speichern</button>
         <button onclick="protoRelocate()" class="px-3 py-1.5 bg-slate-200 text-slate-800 rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-location-crosshairs"></i>Standort prüfen</button>
         <button id="protoSortBtn" onclick="protoToggleSort()" class="px-3 py-1.5 bg-slate-200 text-slate-800 rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-arrow-down-1-9"></i>Nach Entfernung</button>
         <button onclick="openSummary()" class="px-3 py-1.5 bg-slate-200 text-slate-800 rounded-lg font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-flag-checkered"></i>Zusammenfassung</button>
@@ -565,20 +584,21 @@
     </div>
     <nav class="flex-1 overflow-y-auto p-3 space-y-4">
       <div><div class="msec" id="menuProtoTitle">Prüfprotokolle</div><div id="menuProto" class="space-y-1.5"></div></div>
-      <div><div class="msec">Senden und Daten</div><div class="space-y-1.5">
+      <details class="msecd"><summary class="msec">Senden und Daten</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();toggleModal('syncModal', true)"><i class="fa-solid fa-paper-plane"></i><span class="flex-1">Erfassungen senden</span><span id="menuQ" class="text-amber-400 font-mono text-xs"></span></button>
         <button class="mi" onclick="closeMenu();openSync()"><i class="fa-solid fa-cloud"></i><span class="flex-1">Protokoll-Sync (PIN)</span><span id="menuSync" class="text-[11px] font-mono text-slate-400"></span></button>
         <button class="mi" onclick="closeMenu();loadAmtBurgData(true)"><i class="fa-solid fa-rotate"></i>Punkte neu laden</button>
-      </div></div>
-      <div><div class="msec">Listen und Karten</div><div class="space-y-1.5">
+      </div></details>
+      <details class="msecd"><summary class="msec">Listen und Karten</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();openList()"><i class="fa-solid fa-list"></i>Löschwasserliste und Karte A4</button>
+        <button class="mi" onclick="closeMenu();gapToggle()"><i class="fa-solid fa-house-circle-exclamation"></i>Versorgungslücken suchen</button>
         <button class="mi" onclick="closeMenu();openReport()"><i class="fa-solid fa-chart-pie"></i>Auswertung und Bericht</button>
         <button class="mi" onclick="closeMenu();openBlank()"><i class="fa-solid fa-file-lines"></i>Leeres Prüfformular (Papier)</button>
         <label class="mi cursor-pointer"><i class="fa-solid fa-file-import"></i>Punkte aus Datei importieren<input type="file" accept=".json,application/json" class="hidden" onchange="closeMenu();importPoints(event)"></label>
         <button class="mi" onclick="closeMenu();preloadTiles()"><i class="fa-solid fa-map-location-dot"></i>Karte für eigene Ortsteile offline laden</button>
         <button class="mi" onclick="closeMenu();openTrocken()"><i class="fa-solid fa-chart-column"></i>Trockenjahr-Übersicht (alle Brunnen)</button>
-      </div></div>
-      <div><div class="msec">Werkzeuge</div><div class="space-y-1.5">
+      </div></details>
+      <details class="msecd"><summary class="msec">Werkzeuge</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();nextOpen()"><i class="fa-solid fa-forward"></i>Nächster offener Brunnen</button>
         <button class="mi" onclick="closeMenu();swShow()"><i class="fa-solid fa-stopwatch"></i>Stoppuhr</button>
         <button class="mi" onclick="cycleFont()"><i class="fa-solid fa-text-height"></i><span class="flex-1">Schriftgröße</span><span id="fsLabel" class="text-xs font-mono text-slate-500"></span></button>
@@ -587,20 +607,20 @@
         <button class="mi" onclick="closeMenu();pumpOpen()"><i class="fa-solid fa-gears"></i>Pumpenliste</button>
         <button class="mi" onclick="closeMenu();saveStart()"><i class="fa-solid fa-location-dot"></i>Startpunkt = aktuelle Kartenmitte</button>
         <button class="mi" onclick="closeMenu();openAudit()"><i class="fa-solid fa-clock-rotate-left"></i>Änderungsprotokoll</button>
-      </div></div>
-      <div><div class="msec">Sicherung</div><div class="space-y-1.5">
+      </div></details>
+      <details class="msecd"><summary class="msec">Sicherung</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();backupSave()"><i class="fa-solid fa-floppy-disk"></i>Sicherung speichern</button>
         <label class="mi cursor-pointer"><i class="fa-solid fa-upload"></i>Sicherung einspielen<input type="file" accept=".json,application/json" class="hidden" onchange="closeMenu();backupRestore(event)"></label>
         <button class="mi" onclick="closeMenu();openAutoBackups()"><i class="fa-solid fa-clock-rotate-left"></i>Automatische Sicherungen</button>
-      </div></div>
-      <div><div class="msec">Hilfe</div><div class="space-y-1.5">
+      </div></details>
+      <details class="msecd"><summary class="msec">Hilfe</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();openHelp()"><i class="fa-solid fa-circle-question"></i>So geht’s</button>
         <button class="mi" onclick="closeMenu();introShow(INTRO, 'Kurzeinführung')"><i class="fa-solid fa-route"></i>Kurzeinführung</button>
         <button class="mi" onclick="closeMenu();openFeedback()"><i class="fa-solid fa-envelope"></i>Fehler oder Idee melden</button>
         <button class="mi" onclick="closeMenu();openQr()"><i class="fa-solid fa-qrcode"></i>App aufs Handy (QR-Code)</button>
         <button class="mi" onclick="closeMenu();toggleModal('privModal', true)"><i class="fa-solid fa-shield-halved"></i>Datenschutz</button>
-      </div></div>
-      <div><div class="msec">Technik</div><div class="space-y-1.5">
+      </div></details>
+      <details class="msecd"><summary class="msec">Technik</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();openWehrDialog()"><i class="fa-solid fa-fire-extinguisher"></i>Feuerwehr wechseln</button>
         <button class="mi" onclick="closeMenu();runSystemCheck()"><i class="fa-solid fa-heart-pulse"></i>Systemcheck</button>
         <button class="mi" onclick="runDiagnose()"><i class="fa-solid fa-stethoscope"></i>Server testen</button>
@@ -608,7 +628,7 @@
         <button class="mi" onclick="forceUpdate()"><i class="fa-solid fa-rotate"></i>App neu laden (Update erzwingen)</button>
         <div id="verInfo" class="text-[11px] text-slate-400 font-mono px-1"></div>
         <div id="diagOut" class="text-[11px] text-slate-400 font-mono break-all px-1"></div>
-      </div></div>
+      </div></details>
     </nav>
   </aside>
 
@@ -1098,7 +1118,7 @@
     let offlineQueue = JSON.parse(localStorage.getItem('ffw_schmogrow_queue') || '[]');
     let sentNotes = JSON.parse(localStorage.getItem('ffw_schmogrow_sent') || '[]');
     function saveQueue(){ try { localStorage.setItem('ffw_schmogrow_queue', JSON.stringify(offlineQueue)); return true; } catch(e){ showToast('Speicher voll – bitte zuerst senden oder exportieren','fa-triangle-exclamation'); return false; } }
-    const APP_VERSION = '2026-12-05 leistung-hervorgehoben';
+    const APP_VERSION = '2026-12-07 pdf-menue';
     const reportKey = () => (currentWehr() || {}).reportKey || '';
     const OSMW = 'https://www.openstreetmap.org/';
     let digestLog = JSON.parse(localStorage.getItem('ffw_schmogrow_digest') || '[]');
@@ -1210,6 +1230,7 @@
       let c = false; try { c = localStorage.getItem('ffw_legend_collapsed') === '1'; localStorage.setItem('ffw_legend_collapsed', c ? '0' : '1'); } catch(e){}
       paintLegend();
     }
+    function toggleMapMore(){ const m = document.getElementById('mapMore'); m.classList.toggle('hidden'); document.getElementById('btnMore').classList.toggle('on', !m.classList.contains('hidden')); }
     function initMap() {
       map = L.map('map', {
         center: getStart(),
@@ -1553,7 +1574,8 @@
 
     function wellLabel(pt){
       const t = pt.tags || {};
-      return [t.ref, t.name].filter(Boolean).join(' – ') || ((t['addr:street'] || '') + ' ' + (t['addr:housenumber'] || '')).trim() || 'Brunnen';
+      const FSB = 'Flachspiegelbrunnen', parts = [...new Set([t.ref, t.name].filter(Boolean).map(x => String(x).trim()).map(x => /^(flachspiegel)?brunnen$/i.test(x) ? FSB : x))];
+      return parts.join(' – ') || ((t['addr:street'] || '') + ' ' + (t['addr:housenumber'] || '')).trim() || FSB;
     }
     function ortsteilOf(pt){
       if (pt.ortsteil) return canonOt(pt.ortsteil);
@@ -1569,6 +1591,125 @@
     }
 
 
+    // ---- Versorgungslücken: Gebäude (OSM) ohne Löschwasserstelle im 300-m-Umkreis ----
+    let gapLayer = null;
+    function gapToggle(){
+      if (gapLayer) { map.removeLayer(gapLayer); gapLayer = null; showToast('Lückenanzeige aus', 'fa-eye-slash'); return; }
+      if (!navigator.onLine) { showToast('Kein Netz', 'fa-triangle-exclamation'); return; }
+      if (map.getZoom() < 15) { showToast('Bitte näher heranzoomen (ab Zoom 15)', 'fa-magnifying-glass-plus'); return; }
+      const b = map.getBounds(), bbox = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(5)).join(',');
+      showToast('Suche Gebäude im Kartenausschnitt…', 'fa-house');
+      fetchOverpass(`[out:json][timeout:25];way["building"](${bbox});out center qt;`, els => {
+        const src = existingWaterPoints.filter(p => (p.tags || {}).operational_status !== 'no'), cells = {};
+        els.forEach(e => { const c = e.center; if (!c || src.some(p => haversineDistance(c.lat, c.lon, p.lat, p.lon) <= COVER_M)) return; const k = Math.round(c.lat / 0.0015) + ':' + Math.round(c.lon / 0.0025); (cells[k] = cells[k] || []).push(c); });
+        gapLayer = L.layerGroup().addTo(map); let n = 0, g = 0;
+        Object.values(cells).forEach(a => { n += a.length; g++; const la = a.reduce((s, c) => s + c.lat, 0) / a.length, lo = a.reduce((s, c) => s + c.lon, 0) / a.length;
+          L.circleMarker([la, lo], { radius: 14, color: '#b45309', weight: 3, fillColor: '#f59e0b', fillOpacity: 0.45 }).bindPopup(a.length + ' Gebäude ohne Löschwasserstelle im Umkreis von ' + COVER_M + ' m. Hier wäre eine neue Stelle sinnvoll.').addTo(gapLayer); });
+        showToast(n ? n + ' Gebäude in ' + g + ' Bereichen ohne Löschwasser (Menü zum Ausblenden)' : 'Alle Gebäude im Ausschnitt sind versorgt', n ? 'fa-house-circle-exclamation' : 'fa-check-circle');
+      }, () => showToast('Suche fehlgeschlagen, später erneut versuchen', 'fa-triangle-exclamation'));
+    }
+    // ---- Fotos: Gesichter automatisch (wo der Browser es kann), sonst von Hand verpixeln ----
+    function pixelate(c, x, y, w, hh){
+      x = Math.max(0, x | 0); y = Math.max(0, y | 0); w = Math.min(c.width - x, w | 0); hh = Math.min(c.height - y, hh | 0); if (w < 2 || hh < 2) return;
+      const t = document.createElement('canvas'), s = Math.max(8, Math.round(Math.min(w, hh) / 6)); t.width = Math.max(1, Math.round(w / s)); t.height = Math.max(1, Math.round(hh / s));
+      t.getContext('2d').drawImage(c, x, y, w, hh, 0, 0, t.width, t.height);
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, t.width, t.height, x, y, w, hh); g.imageSmoothingEnabled = true;
+    }
+    async function blurFaces(c){
+      if (!('FaceDetector' in window)) return;
+      try { const f = await new FaceDetector({ fastMode: true }).detect(c); f.forEach(x => { const b = x.boundingBox; pixelate(c, b.x - b.width * 0.1, b.y - b.height * 0.1, b.width * 1.2, b.height * 1.2); }); } catch(e){}
+    }
+    let blurUid = '', blurOrig = null;
+    async function openBlur(uid){
+      const d = await cacheGet('photo:' + uid); if (!d) { showToast('Noch kein Foto vorhanden', 'fa-camera'); return; }
+      const img = await new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = d; }).catch(() => null); if (!img) return;
+      const c = document.getElementById('blurCanvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+      blurUid = uid; blurOrig = d; toggleModal('blurModal', true);
+    }
+    function blurReset(){ if (!blurOrig) return; const i = new Image(); i.onload = () => document.getElementById('blurCanvas').getContext('2d').drawImage(i, 0, 0); i.src = blurOrig; }
+    async function blurSave(){
+      const d = document.getElementById('blurCanvas').toDataURL('image/jpeg', 0.7);
+      await cacheSet('photo:' + blurUid, d); audit('Foto bearbeitet', 'Bereiche verpixelt', { uid: blurUid }); toggleModal('blurModal', false); showToast('Foto gespeichert', 'fa-camera');
+      const el = document.getElementById('stPhoto'); if (el) el.innerHTML = '<div class="text-xs font-bold text-slate-700 mb-1">Letztes Foto</div><img src="' + d + '" class="w-full max-h-56 object-contain rounded-xl border border-slate-200">';
+    }
+    (function(){
+      const c = document.getElementById('blurCanvas'); let s = null;
+      const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+      c.addEventListener('pointerdown', e => { s = pos(e); c.setPointerCapture(e.pointerId); });
+      c.addEventListener('pointerup', e => { if (!s) return; const p = pos(e); pixelate(c, Math.min(s[0], p[0]), Math.min(s[1], p[1]), Math.abs(p[0] - s[0]), Math.abs(p[1] - s[1])); s = null; });
+      c.addEventListener('pointercancel', () => { s = null; });
+    })();
+    // ---- Rückgängig (Protokoll, letzte 10 Minuten) ----
+    const undoStack = []; let undoGid = 0, undoLastTs = 0;
+    function undoPush(uid, f, old){ const n = Date.now(); if (n - undoLastTs > 200) undoGid = n; undoLastTs = n; undoStack.push({ g: undoGid, uid, f, old: old || '', t: n }); if (undoStack.length > 30) undoStack.shift(); }
+    function undoLast(){
+      const last = undoStack[undoStack.length - 1];
+      if (!last || Date.now() - last.t > 600000) { undoStack.length = 0; showToast('Nichts zurückzunehmen (nur die letzten 10 Minuten)', 'fa-rotate-left'); return; }
+      let k = 0;
+      while (undoStack.length && undoStack[undoStack.length - 1].g === last.g) {
+        const u = undoStack.pop(), pt = protoWells.find(p => p.uid === u.uid); if (!pt || !editStatus(pt, protoPos).ok) continue;
+        (protoData[u.uid] || (protoData[u.uid] = {}))[u.f] = u.old;
+        const tr = document.querySelector(`#protoBody tr[data-uid="${u.uid}"]`), el = tr && tr.querySelector(`[data-f="${u.f}"]`);
+        if (el) el.value = u.old; if (tr && u.f === 'aufbau') aufbauToSlots(tr, u.old);
+        if (tr && u.f === 'pump') { const o = tr.querySelector('[data-f=pumpOther]'); if (o) o.classList.toggle('hidden', u.old !== 'Andere'); }
+        syncPush(u.uid, { [u.f]: u.old }); audit('Eingabe zurückgenommen', u.f, pt); k++;
+      }
+      protoSave(); showToast(k + ' Änderung(en) zurückgenommen', 'fa-rotate-left');
+    }
+    // ---- PDF (jsPDF, lokal ausgeliefert) ----
+    async function pdfLib(){
+      const ld = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      if (!window.jspdf) await ld('pdf/jspdf.umd.min.js');
+      if (typeof window.jspdf.autoTable !== 'function' && !window.jspdf.jsPDF.API.autoTable) await ld('pdf/jspdf.plugin.autotable.min.js');
+      return window.jspdf;
+    }
+    async function protoPdf(share){
+      let J; try { J = await pdfLib(); } catch(e) { showToast('PDF-Bibliothek nicht geladen, teile als Text', 'fa-triangle-exclamation'); return protoShare(); }
+      showToast('PDF wird erstellt…', 'fa-file-pdf');
+      try {
+        const doc = new J.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }), wh = currentWehr() || {}, nz = v => String(v || '').replace('.', ','), fd = s => s ? s.split('-').reverse().join('.') : '';
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('PRÜFPROTOKOLL FLACHSPIEGELBRUNNEN', 105, 14, { align: 'center' });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text(String(wh.name || 'FFW') + ' im Amt Burg (Spreewald) | Ortsteil ' + (protoOt || '') + ' | Stand ' + new Date().toLocaleDateString('de-DE'), 105, 20, { align: 'center' });
+        const body = protoWells.map((pt, i) => { const d = protoData[pt.uid] || {}; return [i + 1, wellLabel(pt) + (getLoc(pt) ? '\n' + getLoc(pt) : ''), fd(d.date), d.pump === 'Andere' ? (d.pumpOther || 'Andere') : (d.pump || ''), aufbauLabel(d.aufbau), nz(d.zeit), nz(d.leistung), nz(d.eingang), nz(d.ausgang), d.pruefer || '', d.anm || '']; });
+        const opts = { head: [['Nr.', 'Flachspiegelbrunnen / Ortsangabe', 'Datum', 'Pumpe', 'Aufbau', 'Zeit (min)', 'Leistung (l/min)', 'Ein (bar)', 'Aus (bar)', 'Prüfer', 'Anmerkung']], body, startY: 25, margin: { left: 10, right: 10 },
+          styles: { fontSize: 7.5, cellPadding: 1.5, lineColor: [70, 80, 95], lineWidth: 0.2, valign: 'top' }, headStyles: { fillColor: [226, 232, 240], textColor: 20, fontStyle: 'bold' },
+          columnStyles: { 0: { cellWidth: 7 }, 2: { cellWidth: 16 }, 5: { cellWidth: 11 }, 6: { cellWidth: 15, fontStyle: 'bold', fillColor: [254, 243, 199] }, 7: { cellWidth: 11 }, 8: { cellWidth: 11 } },
+          didParseCell: x => { if (x.section === 'head' && x.column.index === 6) x.cell.styles.fillColor = [252, 211, 77]; } };
+        if (typeof J.autoTable === 'function') J.autoTable(doc, opts); else doc.autoTable(opts);
+        let y = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 40) + 12; const sg = await cacheGet('sig:' + protoOt);
+        if (y > 250) { doc.addPage(); y = 20; }
+        if (sg && sg.img) doc.addImage(sg.img, 'PNG', 10, y, 55, 20);
+        doc.setFontSize(8); doc.line(10, y + 22, 100, y + 22); doc.text('F.d.R.d.A. Unterschrift (Maschinist / Gruppenführer)' + (sg && sg.name ? ' | ' + sg.name : ''), 10, y + 26);
+        const ph = []; for (const pt of protoWells) { const d = await cacheGet('photo:' + pt.uid); if (d) ph.push({ pt, d }); }
+        if (ph.length) {
+          doc.addPage(); doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text('Fotos', 10, 14); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); let k = 0, y0 = 20;
+          for (const { pt, d } of ph) {
+            const dim = await new Promise(r => { const i = new Image(); i.onload = () => r([i.width, i.height]); i.onerror = () => r([4, 3]); i.src = d; }), sc = Math.min(90 / dim[0], 62 / dim[1]), x = 10 + (k % 2) * 95;
+            if (k && k % 2 === 0) y0 += 72; if (y0 > 220) { doc.addPage(); y0 = 20; k = 0; }
+            doc.addImage(d, 'JPEG', x, y0, dim[0] * sc, dim[1] * sc); doc.text(wellLabel(pt) + (getLoc(pt) ? ' | ' + getLoc(pt) : ''), x, y0 + 66, { maxWidth: 90 }); k++;
+          }
+        }
+        const name = 'Pruefprotokoll_' + (protoOt || 'Ortsteil').replace(/\W+/g, '_') + '_' + todayISO() + '.pdf', file = new File([doc.output('blob')], name, { type: 'application/pdf' });
+        if (share && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Prüfprotokoll ' + (protoOt || '') }); audit('Protokoll geteilt', protoOt + ' (PDF)'); return; } catch(e) { if (e && e.name === 'AbortError') return; } }
+        doc.save(name); audit('Protokoll als PDF gespeichert', protoOt);
+      } catch(e) { showToast('PDF konnte nicht erstellt werden', 'fa-triangle-exclamation'); }
+    }
+    // ---- Teilen über das Teilen-Menü des Handys (kein Drittanbieter-Dienst) ----
+    async function protoShare(){
+      if (!navigator.share) { showToast('Teilen geht hier nicht, bitte „Drucken / PDF“ oder CSV nutzen', 'fa-triangle-exclamation'); return; }
+      try { await navigator.share({ title: 'Prüfprotokoll Flachspiegelbrunnen ' + (protoOt || ''), text: protoText() }); audit('Protokoll geteilt', protoOt); } catch(e){}
+    }
+    // ---- Start-Verknüpfungen (App-Symbol lange drücken) ----
+    let hashDone = false;
+    function handleHash(){
+      if (hashDone) return; const k = (location.hash || '').slice(1);
+      if (!['protokoll', 'next', 'einsatz'].includes(k)) { hashDone = true; return; }
+      if (!existingWaterPoints.length) return; hashDone = true;
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch(e){}
+      if (k === 'protokoll') navProtokoll(); else if (k === 'next') nextOpen();
+      else { const w = currentWehr(); if (w && (w.zentral || w.einsatz)) openEinsatz(); else showToast('Einsatzmodus ist für diese Wehr nicht freigeschaltet', 'fa-lock'); }
+    }
+    setTimeout(handleHash, 3500); setTimeout(handleHash, 9000);
     // ---- Nächster offener Brunnen ----
     async function nextOpen(){
       const w = currentWehr(); if (!w) { openWehrDialog(); return; }
@@ -1817,7 +1958,7 @@
       aufbauToSlots(tr, '');
       target.value = keep;
       syncPush(uid, Object.fromEntries(HIST_F.map(f => [f, ''])));
-      showToast('Werte ' + yl(y) + ' in die Historie übernommen', 'fa-clock-rotate-left');
+      undoStack.length = 0; showToast('Werte ' + yl(y) + ' in die Historie übernommen', 'fa-clock-rotate-left');
     }
     function histSeries(uid){
       const h = protoHist[uid] || {}, rows = Object.keys(h).map(y => Object.assign({ y }, h[y])), d = protoData[uid];
@@ -2473,7 +2614,7 @@
       if (rows.length) h += '<div class="overflow-x-auto"><table class="w-full text-xs border-collapse"><tr class="text-slate-500 text-left"><th class="py-1 pr-2">Jahr</th><th class="pr-2">Datum</th><th class="pr-2">l/min</th><th class="pr-2">Eingang</th><th class="pr-2">Ausgang</th><th>Zeit</th></tr>' + rows.slice().reverse().map(r => `<tr class="border-t border-slate-200"><td class="py-1 pr-2 font-bold">${esc(yl(r.y))}</td><td class="pr-2">${esc(fd(r.date))}</td><td class="pr-2">${esc(nm(r.leistung))}</td><td class="pr-2">${esc(nm(r.eingang))}</td><td class="pr-2">${esc(nm(r.ausgang))}</td><td>${esc(nm(r.zeit))}</td></tr>`).join('') + '</table></div>';
       if (raw.anm) h += `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs"><b>Anmerkung:</b> ${esc(raw.anm)}</div>`;
       h += `<div><label class="text-xs font-bold text-slate-700">Zufahrt / Hinweise ${accShared(ot) ? '(wird mit den Trupps geteilt)' : '(nur auf diesem Gerät)'}</label><textarea rows="2" maxlength="200" placeholder="z. B. Zufahrt über Feldweg, Schild am Zaun" onchange="stSaveAcc(${jq(uid)}, this)" class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 text-sm">${esc(locMap()['acc:' + uid] || '')}</textarea></div>`;
-      h += `<button onclick="quickPhotoPick(${jq(uid)})" class="w-full py-3 rounded-xl bg-slate-800 text-white font-bold text-sm"><i class="fa-solid fa-camera"></i> Foto aufnehmen</button>`; h += '<div id="stPhoto"></div>';
+      h += `<button onclick="quickPhotoPick(${jq(uid)})" class="w-full py-3 rounded-xl bg-slate-800 text-white font-bold text-sm"><i class="fa-solid fa-camera"></i> Foto aufnehmen</button>`; h += '<div id="stPhoto"></div><button onclick="openBlur(' + jq(uid) + ')" class="w-full py-3 rounded-xl bg-slate-200 font-bold text-sm"><i class="fa-solid fa-eye-slash"></i> Foto verpixeln</button>';
       h += `<div class="grid grid-cols-3 gap-2"><a href="https://www.google.com/maps/dir/?api=1&destination=${pt.lat},${pt.lon}" target="_blank" rel="noopener" class="py-3 rounded-xl bg-slate-800 text-white font-bold text-center text-xs">Route</a><button onclick="toggleModal('steckModal', false); map.setView([${pt.lat}, ${pt.lon}], 19)" class="py-3 rounded-xl bg-slate-200 font-bold text-xs">Auf Karte</button><button onclick="toggleModal('steckModal', false); openProtocol(${jq(uid)})" class="py-3 rounded-xl bg-cyan-700 text-white font-bold text-xs">Protokoll</button></div>`;
       document.getElementById('steckBody').innerHTML = h; toggleModal('steckModal', true);
       const ph = await cacheGet('photo:' + uid); if (ph) document.getElementById('stPhoto').innerHTML = `<div class="text-xs font-bold text-slate-700 mb-1">Letztes Foto</div><img src="${ph}" class="w-full max-h-56 object-contain rounded-xl border border-slate-200">`;
@@ -2486,6 +2627,10 @@
       { i: 'fa-shield-halved', t: 'Gut zu wissen', b: 'Die App sichert sich selbst (Menü → Automatische Sicherungen). Die <b>Karte</b> kannst du vorher offline laden. Unter dem Protokoll unterschreibst du mit dem Finger. Hilfe, Datenschutz und diese Einführung stehen im Menü.' }
     ];
     const CHANGES = [
+      { v: '2026-12-07 pdf-menue', items: ['Protokoll als PDF teilen oder speichern (mit Unterschrift und Fotos)', 'Menü in einklappbare Gruppen geordnet', 'Karten-Schalter aufgeräumt: Nebenschalter hinter den drei Punkten'] },
+      { v: '2026-12-06 foto-undo-teilen', items: ['Fotos verpixeln (von Hand, Gesichter automatisch wo der Browser es kann)', 'Letzte Eingabe im Protokoll zurücknehmen (Mehr-Menü)', 'Protokoll über das Teilen-Menü des Handys senden', 'App-Symbol lange drücken: Protokoll, Nächster Brunnen, Einsatz'] },
+      { v: '2026-12-06 luecken-suche', items: ['Versorgungslücken suchen: markiert Bereiche mit Gebäuden ohne Löschwasserstelle im Umkreis von 300 m'] },
+      { v: '2026-12-05 bezeichnung-einheitlich', items: ['Brunnen ohne Namen heißen im Protokoll jetzt Flachspiegelbrunnen, doppelte Bezeichnungen sind zusammengefasst'] },
       { v: '2026-12-05 leistung-hervorgehoben', items: ['Im Protokoll heißt es überall Flachspiegelbrunnen', 'Spalte Leistung ist hervorgehoben (gelb, fett)'] },
       { v: '2026-11-26 druck-hochformat', items: ['Legende lässt sich ganz ausblenden (Knopf rechts)', 'Protokoll-Ausdruck im Hochformat A4 mit senkrechten Spaltenköpfen, ohne abgeschnittene Werte'] },
       { v: '2026-11-25 legende-klappbar', items: ['Legende lässt sich mit dem Pfeil zuklappen, die Auswahl bleibt gespeichert'] },
@@ -2713,6 +2858,7 @@
         if (!isNaN(v)) { if (v > 0) v = -v; el.value = String(v); if (v < -1) showToast('Eingangsdruck unter -1 bar ist nicht möglich, bitte prüfen', 'fa-triangle-exclamation'); }
       }
       const d = protoData[uid] || (protoData[uid] = {});
+      if (e.type === 'change') undoPush(uid, el.dataset.f, d[el.dataset.f]);
       d[el.dataset.f] = el.value;
       if (e.type === 'change') audit('Protokoll', el.dataset.f + ' = ' + el.value, pt0);
       const auto = new Set((tr.dataset.auto || '').split(',').filter(Boolean));
@@ -2723,7 +2869,7 @@
       let calc = false;
       if (el.dataset.f === 'aufbau' || el.dataset.f === 'ausgang') {
         const q = aufbauFlow(d.aufbau, parseFloat(d.ausgang));
-        if (q !== null) { d.leistung = String(q); tr.querySelector('[data-f=leistung]').value = d.leistung; calc = true; }
+        if (q !== null) { if (e.type === 'change') undoPush(uid, 'leistung', d.leistung); d.leistung = String(q); tr.querySelector('[data-f=leistung]').value = d.leistung; calc = true; }
       }
       if (el.dataset.f === 'pump') {
         const o = tr.querySelector('[data-f=pumpOther]');
@@ -2970,7 +3116,7 @@
           c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           if (stamp) drawStamp(c, stamp);
-          URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q));
+          URL.revokeObjectURL(url); blurFaces(c).then(() => res(c.toDataURL('image/jpeg', q)));
         };
         img.onerror = () => rej(new Error('Bild nicht lesbar'));
         img.src = url;
@@ -3191,7 +3337,7 @@
     function setAuditSent(v){ try { localStorage.setItem('ffw_audit_sent', v); } catch(e){} }
     const markAuditSent = () => setAuditSent(new Date().toISOString());
     // Nur Änderungen an Entnahmestellen lösen einen Bericht aus; Prüfprotokoll, Fotos, Sicherung, Anmeldung zählen nicht
-    const AUDIT_QUIET = ['Protokoll', 'Ortsangabe', 'Protokollzeile geleert', 'Foto gespeichert', 'Foto gelöscht', 'Protokoll per E-Mail gesendet', 'Sicherung gespeichert', 'Sicherung eingespielt', 'Feuerwehr gewählt', 'Sync angemeldet'];
+    const AUDIT_QUIET = ['Protokoll als PDF gespeichert', 'Eingabe zurückgenommen', 'Foto bearbeitet', 'Protokoll geteilt', 'Protokoll', 'Ortsangabe', 'Protokollzeile geleert', 'Foto gespeichert', 'Foto gelöscht', 'Protokoll per E-Mail gesendet', 'Sicherung gespeichert', 'Sicherung eingespielt', 'Feuerwehr gewählt', 'Sync angemeldet'];
     const auditRelevant = () => auditList().filter(e => e.t > auditSentTs() && !AUDIT_QUIET.includes(e.a));
     const auditPending = () => auditRelevant().length > 0;
     function audit(action, detail, pt){
@@ -3620,9 +3766,7 @@
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
         drawStamp(c, nowStamp() + ' | ' + (parseFloat(document.getElementById('formLat').value) || 0).toFixed(5) + ', ' + (parseFloat(document.getElementById('formLng').value) || 0).toFixed(5));
-        capturedImageBase64 = c.toDataURL('image/jpeg', 0.7);
-        document.getElementById('imagePreview').src = capturedImageBase64;
-        document.getElementById('imagePreviewContainer').classList.remove('hidden');
+        blurFaces(c).then(() => { capturedImageBase64 = c.toDataURL('image/jpeg', 0.7); document.getElementById('imagePreview').src = capturedImageBase64; document.getElementById('imagePreviewContainer').classList.remove('hidden'); });
       };
       img.src = url;
     }
