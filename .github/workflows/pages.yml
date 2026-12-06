@@ -15,9 +15,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -167,7 +164,7 @@ jobs:
           else
             echo "::notice::build/package.json fehlt, nutze eingebaute Versionen"
             cat > package.json <<'PKG'
-          {"name":"ffw-build","private":true,"dependencies":{"tailwindcss":"3.4.17","leaflet":"1.9.4","@fortawesome/fontawesome-free":"6.4.0","qrcode-generator":"1.4.4"}}
+          {"name":"ffw-build","private":true,"dependencies":{"tailwindcss":"3.4.17","leaflet":"1.9.4","@fortawesome/fontawesome-free":"6.4.0","qrcode-generator":"1.4.4","jspdf":"3.0.1","jspdf-autotable":"5.0.2"}}
           PKG
           fi
           if [ -f "$GITHUB_WORKSPACE/build/package-lock.json" ]; then
@@ -193,6 +190,9 @@ jobs:
           cp node_modules/@fortawesome/fontawesome-free/css/all.min.css "$GITHUB_WORKSPACE/_site/fontawesome/css/"
           cp -r node_modules/@fortawesome/fontawesome-free/webfonts "$GITHUB_WORKSPACE/_site/fontawesome/"
           cp node_modules/qrcode-generator/qrcode.js "$GITHUB_WORKSPACE/_site/qrcode.js" || echo "::warning::qrcode.js fehlt, QR-Code lädt dann aus dem Netz"
+          mkdir -p "$GITHUB_WORKSPACE/_site/pdf"
+          cp node_modules/jspdf/dist/jspdf.umd.min.js "$GITHUB_WORKSPACE/_site/pdf/" || echo "::warning::jspdf fehlt, PDF-Teilen fällt auf Text zurück"
+          cp node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js "$GITHUB_WORKSPACE/_site/pdf/" || echo "::warning::jspdf-autotable fehlt"
           cd "$GITHUB_WORKSPACE"
           for f in _site/tailwind.css _site/leaflet/leaflet.js _site/leaflet/leaflet.css _site/fontawesome/css/all.min.css; do
             test -s "$f" || { echo "::error::$f wurde nicht erzeugt"; exit 1; }
@@ -214,5 +214,13 @@ jobs:
         with:
           path: _site
 
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
