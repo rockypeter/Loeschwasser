@@ -278,6 +278,7 @@
     .msecd > summary::after { content:'›'; font-size:1.3rem; line-height:1; transition:transform .15s; }
     .msecd[open] > summary::after { transform:rotate(90deg); }
     @media screen { .msecd > summary { border-bottom-color:#e2e8f0; } .mi { min-height:48px; font-size:.95rem; } }
+    html[data-mode=pruefen] [data-modes]:not([data-modes~=pruefen]), html[data-mode=einsatz] [data-modes]:not([data-modes~=einsatz]), html[data-mode=auswerten] [data-modes]:not([data-modes~=auswerten]) { display:none !important; }
   </style>
 </head>
 <body class="flex flex-col h-full w-full relative">
@@ -321,7 +322,7 @@
         <span id="queueBadge" class="hidden px-1.5 py-0.2 bg-red-600 text-white rounded-full text-[10px] font-bold">0</span>
       </button>
 
-      <button id="btnNewPointToggle" onclick="startNewPointMode()" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 active:scale-95 text-white font-extrabold rounded-xl text-xs shadow-lg flex items-center gap-1.5 transition border border-red-400/30">
+      <button data-modes="pruefen" id="btnNewPointToggle" onclick="startNewPointMode()" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 active:scale-95 text-white font-extrabold rounded-xl text-xs shadow-lg flex items-center gap-1.5 transition border border-red-400/30">
         <i class="fa-solid fa-plus-circle"></i>
         <span>Neu Erfassen</span>
       </button>
@@ -340,7 +341,7 @@
 
     <!-- OSM Reload Button -->
 
-    <button id="btnEinsatz" onclick="openEinsatz()" title="Wasser in der Nähe" class="hidden w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-fire text-xl"></i></button>
+    <button data-modes="einsatz" id="btnEinsatz" onclick="openEinsatz()" title="Wasser in der Nähe" class="hidden w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-fire text-xl"></i></button>
     <!-- Map Layer Switcher (Satellit / Karte) -->
     <button onclick="toggleMapLayer()" title="Kartentyp wechseln" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur">
       <i id="layerIcon" class="fa-solid fa-map text-xl text-amber-400"></i>
@@ -350,8 +351,8 @@
     <button onclick="loadAmtBurgData(true)" title="Daten manuell neu laden" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur">
       <i id="reloadIcon" class="fa-solid fa-arrows-rotate text-xl text-amber-400"></i>
     </button>
-    <button id="btnPerf" onclick="togglePerf()" title="Leistung anzeigen" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-gauge-high text-xl"></i></button>
-    <button id="btnCover" onclick="toggleCover()" title="Versorgung 300 m" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-bullseye text-xl"></i></button>
+    <button data-modes="auswerten einsatz" id="btnPerf" onclick="togglePerf()" title="Leistung anzeigen" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-gauge-high text-xl"></i></button>
+    <button data-modes="auswerten einsatz" id="btnCover" onclick="toggleCover()" title="Versorgung 300 m" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-bullseye text-xl"></i></button>
     <button id="btnLegend" onclick="toggleLegend()" title="Legende ein-/ausblenden" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-list-ul text-xl"></i></button>
     </div>
   </div>
@@ -440,9 +441,9 @@
 
   <!-- UNTERE LEISTE (Handy) -->
   <nav id="navBar" class="no-print">
-    <button onclick="navProtokoll()"><i class="fa-solid fa-clipboard-list"></i><span>Protokoll</span></button>
-    <button id="navEinsatz" class="hidden" onclick="openEinsatz()"><i class="fa-solid fa-fire"></i><span>Einsatz</span></button>
-    <button onclick="startNewPointMode()"><i class="fa-solid fa-plus-circle"></i><span>Erfassen</span></button>
+    <button data-modes="pruefen auswerten" onclick="navProtokoll()"><i class="fa-solid fa-clipboard-list"></i><span>Protokoll</span></button>
+    <button data-modes="einsatz" id="navEinsatz" class="hidden" onclick="openEinsatz()"><i class="fa-solid fa-fire"></i><span>Einsatz</span></button>
+    <button data-modes="pruefen" onclick="startNewPointMode()"><i class="fa-solid fa-plus-circle"></i><span>Erfassen</span></button>
     <button onclick="openMenu()"><i class="fa-solid fa-bars"></i><span>Menü</span><b id="navBadge" class="hidden"></b></button>
   </nav>
 
@@ -492,6 +493,14 @@
       <p class="text-xs text-slate-600">Mit dem Finger Rechtecke über Gesichter oder Kennzeichen ziehen, sie werden unkenntlich.</p>
       <canvas id="blurCanvas" style="width:100%;touch-action:none;border:2px solid #475569;border-radius:12px"></canvas>
       <div class="flex gap-2"><button onclick="blurReset()" class="flex-1 py-3 bg-slate-200 rounded-xl font-bold">Zurücksetzen</button><button onclick="blurSave()" class="flex-1 py-3 bg-red-600 text-white rounded-xl font-extrabold">Speichern</button></div>
+    </div>
+  </div>
+
+  <!-- HEUTE-ÜBERSICHT -->
+  <div id="todayModal" class="hidden fixed inset-0 z-[572] bg-slate-950/80 flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 bg-red-700 text-white shrink-0"><i class="fa-solid fa-sun"></i><h2 class="font-extrabold flex-1">Heute</h2><button onclick="toggleModal('todayModal')" class="w-9 h-9 rounded-full bg-black/25 font-bold">✕</button></div>
+      <div id="todayBody" class="p-4 overflow-y-auto text-sm space-y-3"></div>
     </div>
   </div>
 
@@ -583,23 +592,25 @@
       <button onclick="closeMenu()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
     </div>
     <nav class="flex-1 overflow-y-auto p-3 space-y-4">
-      <div><div class="msec" id="menuProtoTitle">Prüfprotokolle</div><div id="menuProto" class="space-y-1.5"></div></div>
-      <details class="msecd"><summary class="msec">Senden und Daten</summary><div class="space-y-1.5 mt-1.5">
+      <div id="modeBar" class="grid grid-cols-3 gap-1.5"></div>
+      <button class="mi" onclick="closeMenu();openToday()"><i class="fa-solid fa-sun"></i>Heute-Übersicht</button>
+      <div data-modes="pruefen auswerten"><div class="msec" id="menuProtoTitle">Prüfprotokolle</div><div id="menuProto" class="space-y-1.5"></div></div>
+      <details class="msecd" data-modes="pruefen auswerten"><summary class="msec">Senden und Daten</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();toggleModal('syncModal', true)"><i class="fa-solid fa-paper-plane"></i><span class="flex-1">Erfassungen senden</span><span id="menuQ" class="text-amber-400 font-mono text-xs"></span></button>
         <button class="mi" onclick="closeMenu();openSync()"><i class="fa-solid fa-cloud"></i><span class="flex-1">Protokoll-Sync (PIN)</span><span id="menuSync" class="text-[11px] font-mono text-slate-400"></span></button>
         <button class="mi" onclick="closeMenu();loadAmtBurgData(true)"><i class="fa-solid fa-rotate"></i>Punkte neu laden</button>
       </div></details>
       <details class="msecd"><summary class="msec">Listen und Karten</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();openList()"><i class="fa-solid fa-list"></i>Löschwasserliste und Karte A4</button>
-        <button class="mi" onclick="closeMenu();gapToggle()"><i class="fa-solid fa-house-circle-exclamation"></i>Versorgungslücken suchen</button>
-        <button class="mi" onclick="closeMenu();openReport()"><i class="fa-solid fa-chart-pie"></i>Auswertung und Bericht</button>
-        <button class="mi" onclick="closeMenu();openBlank()"><i class="fa-solid fa-file-lines"></i>Leeres Prüfformular (Papier)</button>
+        <button class="mi" data-modes="auswerten" onclick="closeMenu();gapToggle()"><i class="fa-solid fa-house-circle-exclamation"></i>Versorgungslücken suchen</button>
+        <button class="mi" data-modes="auswerten" onclick="closeMenu();openReport()"><i class="fa-solid fa-chart-pie"></i>Auswertung und Bericht</button>
+        <button class="mi" data-modes="pruefen" onclick="closeMenu();openBlank()"><i class="fa-solid fa-file-lines"></i>Leeres Prüfformular (Papier)</button>
         <label class="mi cursor-pointer"><i class="fa-solid fa-file-import"></i>Punkte aus Datei importieren<input type="file" accept=".json,application/json" class="hidden" onchange="closeMenu();importPoints(event)"></label>
         <button class="mi" onclick="closeMenu();preloadTiles()"><i class="fa-solid fa-map-location-dot"></i>Karte für eigene Ortsteile offline laden</button>
-        <button class="mi" onclick="closeMenu();openTrocken()"><i class="fa-solid fa-chart-column"></i>Trockenjahr-Übersicht (alle Brunnen)</button>
+        <button class="mi" data-modes="auswerten" onclick="closeMenu();openTrocken()"><i class="fa-solid fa-chart-column"></i>Trockenjahr-Übersicht (alle Brunnen)</button>
       </div></details>
       <details class="msecd"><summary class="msec">Werkzeuge</summary><div class="space-y-1.5 mt-1.5">
-        <button class="mi" onclick="closeMenu();nextOpen()"><i class="fa-solid fa-forward"></i>Nächster offener Brunnen</button>
+        <button class="mi" data-modes="pruefen" onclick="closeMenu();nextOpen()"><i class="fa-solid fa-forward"></i>Nächster offener Brunnen</button>
         <button class="mi" onclick="closeMenu();swShow()"><i class="fa-solid fa-stopwatch"></i>Stoppuhr</button>
         <button class="mi" onclick="cycleFont()"><i class="fa-solid fa-text-height"></i><span class="flex-1">Schriftgröße</span><span id="fsLabel" class="text-xs font-mono text-slate-500"></span></button>
         <button class="mi" onclick="cycleTheme()"><i class="fa-solid fa-circle-half-stroke"></i><span class="flex-1">Darstellung</span><span id="themeLabel" class="text-xs font-mono text-slate-500"></span></button>
@@ -608,7 +619,7 @@
         <button class="mi" onclick="closeMenu();saveStart()"><i class="fa-solid fa-location-dot"></i>Startpunkt = aktuelle Kartenmitte</button>
         <button class="mi" onclick="closeMenu();openAudit()"><i class="fa-solid fa-clock-rotate-left"></i>Änderungsprotokoll</button>
       </div></details>
-      <details class="msecd"><summary class="msec">Sicherung</summary><div class="space-y-1.5 mt-1.5">
+      <details class="msecd" data-modes="pruefen auswerten"><summary class="msec">Sicherung</summary><div class="space-y-1.5 mt-1.5">
         <button class="mi" onclick="closeMenu();backupSave()"><i class="fa-solid fa-floppy-disk"></i>Sicherung speichern</button>
         <label class="mi cursor-pointer"><i class="fa-solid fa-upload"></i>Sicherung einspielen<input type="file" accept=".json,application/json" class="hidden" onchange="closeMenu();backupRestore(event)"></label>
         <button class="mi" onclick="closeMenu();openAutoBackups()"><i class="fa-solid fa-clock-rotate-left"></i>Automatische Sicherungen</button>
@@ -1118,7 +1129,7 @@
     let offlineQueue = JSON.parse(localStorage.getItem('ffw_schmogrow_queue') || '[]');
     let sentNotes = JSON.parse(localStorage.getItem('ffw_schmogrow_sent') || '[]');
     function saveQueue(){ try { localStorage.setItem('ffw_schmogrow_queue', JSON.stringify(offlineQueue)); return true; } catch(e){ showToast('Speicher voll – bitte zuerst senden oder exportieren','fa-triangle-exclamation'); return false; } }
-    const APP_VERSION = '2026-12-07 pdf-menue';
+    const APP_VERSION = '2026-12-08 modus-heute-index';
     const reportKey = () => (currentWehr() || {}).reportKey || '';
     const OSMW = 'https://www.openstreetmap.org/';
     let digestLog = JSON.parse(localStorage.getItem('ffw_schmogrow_digest') || '[]');
@@ -1710,6 +1721,44 @@
       else { const w = currentWehr(); if (w && (w.zentral || w.einsatz)) openEinsatz(); else showToast('Einsatzmodus ist für diese Wehr nicht freigeschaltet', 'fa-lock'); }
     }
     setTimeout(handleHash, 3500); setTimeout(handleHash, 9000);
+    // ---- Modus-Wahl, Heute-Übersicht, Gesundheitsindex ----
+    const MODES = [['pruefen', 'fa-clipboard-check', 'Prüfen'], ['einsatz', 'fa-fire', 'Einsatz'], ['auswerten', 'fa-chart-line', 'Auswerten']];
+    const modeGet = () => { try { const m = localStorage.getItem('ffw_mode'); return MODES.some(x => x[0] === m) ? m : 'pruefen'; } catch(e) { return 'pruefen'; } };
+    const modeBtns = () => MODES.map(([k, i, t]) => `<button type="button" onclick="setMode('${k}')" class="py-2.5 rounded-xl font-bold text-xs" style="${modeGet() === k ? 'background:#b91c1c;color:#fff' : 'background:#e2e8f0;color:#0f172a'}"><i class="fa-solid ${i}"></i><br>${t}</button>`).join('');
+    function paintMode(){ document.documentElement.dataset.mode = modeGet(); ['modeBar', 'modeBar2'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = modeBtns(); }); }
+    function setMode(m){ try { localStorage.setItem('ffw_mode', m); } catch(e){} paintMode(); showToast('Modus: ' + MODES.find(x => x[0] === m)[2], 'fa-sliders'); }
+    function healthOf(p, ot, dd){
+      const s = stSeries(p.uid, ot).filter(r => parseFloat(r.leistung) > 0), a = s[s.length - 1], b = s[s.length - 2];
+      if (!a) return { score: null, txt: 'noch keine Messung' };
+      const q = parseFloat(a.leistung), pq = b ? parseFloat(b.leistung) : null, ch = pq ? Math.round((q - pq) / pq * 100) : null, anm = (dd[p.uid] || {}).anm || '', open = anm && !maengelGet()[p.uid + '|' + anm], why = [];
+      let sc = Math.min(1, q / PERF_SOLL) * 50 + (ch == null ? 10 : ch >= 0 ? 20 : ch > -10 ? 15 : ch > -25 ? 8 : 0) + (open ? 0 : 15) + (isTestedNow(p.uid) ? 15 : (a.date && Date.now() - Date.parse(a.date) < 365 * 864e5 ? 8 : 0));
+      if (q < PERF_SOLL) why.push(Math.round(q) + ' l/min'); if (ch != null && ch <= -10) why.push(ch + ' %'); if (open) why.push('Mangel offen'); if (!isTestedNow(p.uid)) why.push('im aktuellen Durchgang nicht geprüft');
+      return { score: Math.round(sc), txt: why.join(', ') || 'in Ordnung' };
+    }
+    const healthCol = s => s == null ? '#94a3b8' : s >= 75 ? '#16a34a' : s >= 50 ? '#ca8a04' : '#dc2626';
+    async function openToday(){
+      const w = currentWehr(); if (!w) { openWehrDialog(); return; } testedMap = buildTested();
+      const own = existingWaterPoints.filter(p => isShallow(p) && ortsteilOf(p) && ownsPoint(p, w)), open = own.filter(p => !isTestedNow(p.uid)), byOt = {}, rows = [];
+      own.forEach(p => { (byOt[ortsteilOf(p)] = byOt[ortsteilOf(p)] || []).push(p); });
+      Object.keys(byOt).forEach(ot => { let dd = {}; try { dd = JSON.parse(localStorage.getItem(protoKey(ot)) || '{}'); } catch(e){} byOt[ot].forEach(p => { const x = healthOf(p, ot, dd); if (x.score != null) rows.push({ p, x }); }); });
+      rows.sort((a, b) => a.x.score - b.x.score);
+      let bat = ''; try { if (navigator.getBattery) { const b = await navigator.getBattery(); bat = Math.round(b.level * 100) + ' %' + (b.charging ? ' (lädt)' : ''); } } catch(e){}
+      const n = new Date(), y = n.getFullYear(), m = n.getMonth() + 1, term = m >= 3 && m <= 6 ? 'Frühjahrsprüfung läuft bis 30. Juni' : m >= 9 && m <= 11 ? 'Herbstprüfung läuft bis 30. November' : 'Nächste Prüfung ab ' + (m >= 12 || m <= 2 ? '1. März ' + (m >= 12 ? y + 1 : y) : '1. September ' + y);
+      const live = fbOk() && FB.wehrId() === w.id, pend = (window.FB && FB.pending) || 0, tile = (t, v, col) => `<div class="p-2.5 rounded-xl bg-slate-100"><div class="text-[11px] text-slate-600">${t}</div><div class="font-extrabold"${col ? ` style="color:${col}"` : ''}>${v}</div></div>`;
+      let b = `<div class="text-xs text-slate-600">${esc(n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))} · ${esc(w.name)}</div><div id="modeBar2" class="grid grid-cols-3 gap-1.5"></div>`;
+      b += `<div class="grid grid-cols-2 gap-2">${tile('Offene Flachspiegelbrunnen', open.length + ' von ' + own.length, open.length ? '#b45309' : '#16a34a')}${tile('Prüftermin', esc(term))}${tile('Sync', live ? (syncConn ? 'live' : 'keine Verbindung') : 'nicht angemeldet', live && syncConn ? '#16a34a' : '#b45309')}${tile('Akku', bat || 'unbekannt')}${tile('Ungesendet', offlineQueue.length + (pend ? ' + ' + pend + ' wartend' : ''))}${tile('Datenstand', dataTs ? new Date(dataTs).toLocaleDateString('de-DE') : '-')}</div>`;
+      if (rows.length) b += '<div><div class="font-bold mb-1">Zuerst anschauen (Gesundheitsindex)</div>' + rows.slice(0, 3).map(({ p, x }) => `<div class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 mb-1"><span class="w-9 text-center font-extrabold" style="color:${healthCol(x.score)}">${x.score}</span><div class="min-w-0"><div class="font-bold truncate">${esc(wellLabel(p) + (getLoc(p) ? ' (' + getLoc(p) + ')' : ''))}</div><div class="text-xs text-slate-600">${esc(x.txt)}</div></div></div>`).join('') + '</div>';
+      b += '<div class="grid grid-cols-3 gap-2"><button onclick="toggleModal(\'todayModal\', false); navProtokoll()" class="py-3 rounded-xl bg-red-600 text-white font-bold text-xs">Protokoll</button><button onclick="toggleModal(\'todayModal\', false); nextOpen()" class="py-3 rounded-xl bg-slate-200 font-bold text-xs">Nächster offener</button><button onclick="toggleModal(\'todayModal\', false); openReport()" class="py-3 rounded-xl bg-slate-200 font-bold text-xs">Auswertung</button></div>';
+      document.getElementById('todayBody').innerHTML = b; paintMode(); toggleModal('todayModal', true);
+      try { localStorage.setItem('ffw_today_seen', dayKey(Date.now())); } catch(e){}
+    }
+    function autoToday(){
+      if (!currentWehr() || !existingWaterPoints.length || location.hash) return;
+      try { if (localStorage.getItem('ffw_today_seen') === dayKey(Date.now())) return; } catch(e){}
+      if (['introModal', 'wehrModal', 'todayModal'].some(id => !document.getElementById(id).classList.contains('hidden'))) return;
+      openToday();
+    }
+    setTimeout(autoToday, 6500); paintMode();
     // ---- Nächster offener Brunnen ----
     async function nextOpen(){
       const w = currentWehr(); if (!w) { openWehrDialog(); return; }
@@ -1742,6 +1791,8 @@
       const nmx = String(w.name || 'FFW').replace(/^FFW\s*/i, 'Freiwillige Feuerwehr ').trim();
       let b = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #000"><div style="width:56px;height:56px;flex:none">${lg ? lg.innerHTML : ''}</div><div style="flex:1;text-align:center"><div style="font-size:14px">${esc(nmx)} im Amt Burg (Spreewald)</div><div style="font-size:18px;font-weight:800">BERICHT BRUNNENPRÜFUNG ${esc(seasonLabel())}</div><div style="font-size:12px">Ortsteil ${esc(ot)} · Stand ${new Date().toLocaleDateString('de-DE')}</div></div><div style="width:56px;flex:none"></div></div>`;
       b += `<p style="margin:6px 0"><b>${done} von ${wells.length}</b> Brunnen im aktuellen Durchgang geprüft. Durchschnitt: <b>${avg == null ? '-' : fm(avg) + ' l/min'}</b>${vals.length ? ' (niedrigster ' + fm(Math.min(...vals)) + ', höchster ' + fm(Math.max(...vals)) + ')' : ''}. Richtwert ${PERF_SOLL} l/min.</p>`;
+      { const hl = wells.map(p => ({ p, x: healthOf(p, ot, dd) })).sort((u, v) => (u.x.score == null ? 999 : u.x.score) - (v.x.score == null ? 999 : v.x.score));
+        b += '<h3 style="font-weight:800;margin:10px 0 4px">Zustand der Flachspiegelbrunnen (Index 0 bis 100, schwächste zuerst)</h3>' + tab(['Flachspiegelbrunnen', 'Index', 'Hinweis'], hl.map(({ p, x }) => `<tr><td style="${td}">${nm(p)}</td><td style="${td};font-weight:800;color:${healthCol(x.score)}">${x.score == null ? '-' : x.score}</td><td style="${td}">${esc(x.txt)}</td></tr>`).join('')); }
       b += '<h3 style="font-weight:800;margin:10px 0 4px">Auffällige Flachspiegelbrunnen (unter Richtwert oder −25 % und mehr)</h3>' + (weak.length ? tab(['Flachspiegelbrunnen', 'Leistung l/min', 'Zuvor', 'Änderung'], weak.map(i => `<tr><td style="${td}">${nm(i.p)}</td><td style="${td}">${fm(i.q)}</td><td style="${td}">${i.pq ? fm(i.pq) : '-'}</td><td style="${td}">${i.ch == null ? '-' : (i.ch > 0 ? '+' : '') + i.ch + ' %'}</td></tr>`).join('')) : '<p>Keine auffälligen Brunnen.</p>');
       b += '<h3 style="font-weight:800;margin:10px 0 4px">Mängel und Anmerkungen</h3>' + (issues.length ? tab(['Erledigt', 'Flachspiegelbrunnen', 'Anmerkung'], issues.map(i => { const k = i.p.uid + '|' + i.anm, d = mg[k]; return `<tr><td style="${td};white-space:nowrap"><input type="checkbox" class="no-print" ${d ? 'checked' : ''} onchange="maengelToggle(${jq(k)})" style="width:20px;height:20px"> ${d ? esc(d.split('-').reverse().join('.')) : ''}</td><td style="${td}">${nm(i.p)}</td><td style="${td}">${esc(i.anm)}</td></tr>`; }).join('')) : '<p>Keine Anmerkungen.</p>');
       b += '<div style="margin-top:22px;width:300px;border-top:1px solid #475569;font-size:11px;padding-top:2px">F.d.R.d.A. Unterschrift (Maschinist / Gruppenführer)</div>';
@@ -2627,6 +2678,7 @@
       { i: 'fa-shield-halved', t: 'Gut zu wissen', b: 'Die App sichert sich selbst (Menü → Automatische Sicherungen). Die <b>Karte</b> kannst du vorher offline laden. Unter dem Protokoll unterschreibst du mit dem Finger. Hilfe, Datenschutz und diese Einführung stehen im Menü.' }
     ];
     const CHANGES = [
+      { v: '2026-12-08 modus-heute-index', items: ['Modus-Wahl Prüfen, Einsatz, Auswerten: zeigt nur die passenden Knöpfe', 'Heute-Übersicht mit offenen Brunnen, Prüftermin, Sync, Akku', 'Gesundheitsindex je Flachspiegelbrunnen in Auswertung und Heute-Übersicht'] },
       { v: '2026-12-07 pdf-menue', items: ['Protokoll als PDF teilen oder speichern (mit Unterschrift und Fotos)', 'Menü in einklappbare Gruppen geordnet', 'Karten-Schalter aufgeräumt: Nebenschalter hinter den drei Punkten'] },
       { v: '2026-12-06 foto-undo-teilen', items: ['Fotos verpixeln (von Hand, Gesichter automatisch wo der Browser es kann)', 'Letzte Eingabe im Protokoll zurücknehmen (Mehr-Menü)', 'Protokoll über das Teilen-Menü des Handys senden', 'App-Symbol lange drücken: Protokoll, Nächster Brunnen, Einsatz'] },
       { v: '2026-12-06 luecken-suche', items: ['Versorgungslücken suchen: markiert Bereiche mit Gebäuden ohne Löschwasserstelle im Umkreis von 300 m'] },
