@@ -49,6 +49,9 @@ Nennwerte bei 5 bar: B mit Mundstück 400, B ohne 800, C mit 100, C ohne 200 l/m
 Richtwert für die Färbung: 800 l/min.
 
 ## Weitere Funktionen
+- **Geführter Prüfablauf:** „Geführt prüfen“ im Info-Blatt oder „Geführt“ in der Protokollzeile führt in sechs Schritten durch einen Brunnen: Pumpe, Aufbau, Eingangsdruck, Ausgangsdruck, Foto, Zeit (mit Stoppuhr). Danach fragt die App nach dem nächsten offenen Brunnen. Alle Eingaben laufen durch dieselbe Logik wie im Protokoll (Berechnung der Leistung, Sync, Rückgängig, Standortsperre).
+- **Wärmekarte:** Hinter „⋮“ zeigt der Temperatur-Knopf grüne, gelbe und rote Flächen um die Stellen mit bekannter Leistung, als Näherung für Gebiete mit viel oder wenig Wasser.
+- **Mini-Verlauf:** Das Info-Blatt eines Flachspiegelbrunnens zeigt die Leistung über die Prüfungen als kleines Diagramm.
 - **Modus-Wahl:** Oben im Menü (und in der Heute-Übersicht) wählst du Prüfen, Einsatz oder Auswerten. Die App zeigt nur die dazu passenden Knöpfe und Menüpunkte.
 - **Heute-Übersicht:** Einmal täglich beim Start (und im Menü): offene Flachspiegelbrunnen, Prüftermin, Sync, Akku, ungesendete Einträge und die drei Brunnen mit dem niedrigsten Index.
 - **Gesundheitsindex (0 bis 100):** Setzt sich aus Leistung (50), Trend zur vorigen Messung (20), offenen Mängeln (15) und Aktualität der Prüfung (15) zusammen. Grün ab 75, gelb ab 50, darunter rot. Die Rangliste steht in der Auswertung.

@@ -279,6 +279,7 @@
     .msecd[open] > summary::after { transform:rotate(90deg); }
     @media screen { .msecd > summary { border-bottom-color:#e2e8f0; } .mi { min-height:48px; font-size:.95rem; } }
     html[data-mode=pruefen] [data-modes]:not([data-modes~=pruefen]), html[data-mode=einsatz] [data-modes]:not([data-modes~=einsatz]), html[data-mode=auswerten] [data-modes]:not([data-modes~=auswerten]) { display:none !important; }
+    #sheet svg text { fill:#0f172a !important; } #sheet svg line { stroke:#cbd5e1 !important; }
   </style>
 </head>
 <body class="flex flex-col h-full w-full relative">
@@ -353,6 +354,7 @@
     </button>
     <button data-modes="auswerten einsatz" id="btnPerf" onclick="togglePerf()" title="Leistung anzeigen" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-gauge-high text-xl"></i></button>
     <button data-modes="auswerten einsatz" id="btnCover" onclick="toggleCover()" title="Versorgung 300 m" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-bullseye text-xl"></i></button>
+      <button id="btnHeat" data-modes="auswerten einsatz" onclick="heatToggle()" title="Wärmekarte Leistung" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-temperature-high text-xl"></i></button>
     <button id="btnLegend" onclick="toggleLegend()" title="Legende ein-/ausblenden" class="w-12 h-12 bg-slate-900/95 border-2 border-slate-700 rounded-2xl text-white flex items-center justify-center shadow-2xl active:scale-90 transition backdrop-blur"><i class="fa-solid fa-list-ul text-xl"></i></button>
     </div>
   </div>
@@ -501,6 +503,16 @@
     <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="flex items-center gap-2 px-4 py-3 bg-red-700 text-white shrink-0"><i class="fa-solid fa-sun"></i><h2 class="font-extrabold flex-1">Heute</h2><button onclick="toggleModal('todayModal')" class="w-9 h-9 rounded-full bg-black/25 font-bold">✕</button></div>
       <div id="todayBody" class="p-4 overflow-y-auto text-sm space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- GEFÜHRTER PRÜFABLAUF -->
+  <div id="wizModal" class="hidden fixed inset-0 z-[585] bg-slate-950/80 flex items-end sm:items-center justify-center p-0 sm:p-3">
+    <div class="bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 bg-red-700 text-white shrink-0"><i class="fa-solid fa-list-check"></i><h2 id="wizTitle" class="font-extrabold flex-1 truncate"></h2><button onclick="toggleModal('wizModal')" class="w-9 h-9 rounded-full bg-black/25 font-bold">✕</button></div>
+      <div style="height:6px;background:#e2e8f0"><div id="wizBar" style="height:6px;background:#16a34a;width:0"></div></div>
+      <div id="wizBody" class="p-4 overflow-y-auto space-y-2"></div>
+      <div class="grid grid-cols-3 gap-2 p-3 border-t border-slate-200 shrink-0"><button id="wizBack" onclick="wizGo(-1)" class="py-4 rounded-xl bg-slate-200 font-bold">Zurück</button><button onclick="wizGo(1, true)" class="py-4 rounded-xl bg-slate-200 font-bold">Überspringen</button><button id="wizNext" onclick="wizNext()" class="py-4 rounded-xl bg-red-600 text-white font-extrabold">Weiter</button></div>
     </div>
   </div>
 
@@ -1129,7 +1141,7 @@
     let offlineQueue = JSON.parse(localStorage.getItem('ffw_schmogrow_queue') || '[]');
     let sentNotes = JSON.parse(localStorage.getItem('ffw_schmogrow_sent') || '[]');
     function saveQueue(){ try { localStorage.setItem('ffw_schmogrow_queue', JSON.stringify(offlineQueue)); return true; } catch(e){ showToast('Speicher voll – bitte zuerst senden oder exportieren','fa-triangle-exclamation'); return false; } }
-    const APP_VERSION = '2026-12-08 modus-heute-index';
+    const APP_VERSION = '2026-12-09 gefuehrt-waerme';
     const reportKey = () => (currentWehr() || {}).reportKey || '';
     const OSMW = 'https://www.openstreetmap.org/';
     let digestLog = JSON.parse(localStorage.getItem('ffw_schmogrow_digest') || '[]');
@@ -1511,7 +1523,7 @@
             <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-mono">OSM ${esc(pt.uid)}</span>
           </div>
           <div class="space-y-1 text-slate-300">${popupRows(tags)}</div>
-          ${style.title === 'Flachspiegelbrunnen' ? `<p class="text-[11px] text-slate-400 mt-1">Prüfung: ${statusText(pt)}</p><button onclick="openProtocol(${jq(pt.uid)})" class="w-full mt-2 py-2 bg-cyan-700 hover:bg-cyan-600 text-white rounded-xl font-extrabold flex items-center justify-center gap-1.5 shadow transition"><i class="fa-solid fa-clipboard-list"></i> Prüfprotokoll Ortsteil</button><button onclick="openSteck(${jq(pt.uid)})" class="w-full mt-1 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-id-card"></i> Steckbrief</button><button onclick="quickPhotoPick(${jq(pt.uid)})" class="w-full mt-1 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-camera"></i> Foto aufnehmen</button><button onclick="swShow()" class="w-full mt-1 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-stopwatch"></i> Stoppuhr</button>` : ''}
+          ${style.title === 'Flachspiegelbrunnen' ? `<p class="text-[11px] text-slate-400 mt-1">Prüfung: ${statusText(pt)}</p><div class="sheetChart" style="max-width:280px"></div><button onclick="wizOpen(${jq(pt.uid)})" class="w-full mt-2 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl font-extrabold flex items-center justify-center gap-1.5 shadow transition"><i class="fa-solid fa-list-check"></i> Geführt prüfen</button><button onclick="openProtocol(${jq(pt.uid)})" class="w-full mt-2 py-2 bg-cyan-700 hover:bg-cyan-600 text-white rounded-xl font-extrabold flex items-center justify-center gap-1.5 shadow transition"><i class="fa-solid fa-clipboard-list"></i> Prüfprotokoll Ortsteil</button><button onclick="openSteck(${jq(pt.uid)})" class="w-full mt-1 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-id-card"></i> Steckbrief</button><button onclick="quickPhotoPick(${jq(pt.uid)})" class="w-full mt-1 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-camera"></i> Foto aufnehmen</button><button onclick="swShow()" class="w-full mt-1 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-bold flex items-center justify-center gap-1.5"><i class="fa-solid fa-stopwatch"></i> Stoppuhr</button>` : ''}
           <details class="mt-1"><summary class="cursor-pointer text-[10px] text-slate-500">OSM-Tags anzeigen</summary><pre class="text-[10px] text-slate-400 whitespace-pre-wrap break-all mt-1">${esc(Object.entries(tags).map(([k, v]) => k + '=' + v).join('\n'))}</pre></details>
           <button onclick="openEditFormForExisting(${jq(pt.uid)})" class="w-full mt-2 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl font-extrabold flex items-center justify-center gap-1.5 shadow transition">
             <i class="fa-solid fa-clipboard-check"></i> Gegebenheiten prüfen
@@ -1759,6 +1771,87 @@
       openToday();
     }
     setTimeout(autoToday, 6500); paintMode();
+    // ---- Wärmekarte der verfügbaren Leistung (Näherung aus Kreisen um die Stellen) ----
+    let heatLayer = null;
+    function heatToggle(){
+      const btn = document.getElementById('btnHeat');
+      if (heatLayer) { map.removeLayer(heatLayer); heatLayer = null; btn.classList.remove('on'); return; }
+      const m = perfAll(), ls = [];
+      existingWaterPoints.forEach(p => { const t = p.tags || {}, lp = latestPerf(m, p.uid); if (t.operational_status === 'no') return;
+        const q = lp ? lp.v : parseFloat(String(pickTag(t, ['flow_rate', 'fire_hydrant:flow_rate', 'fire_hydrant:flow_capacity', 'flow_capacity'], /flow/)).replace(',', '.')); if (!(q > 0)) return;
+        ls.push(L.circle([p.lat, p.lon], { radius: 200 + Math.min(q, 1200) / 4, stroke: false, fillColor: perfColor(q), fillOpacity: 0.22, interactive: false })); });
+      if (!ls.length) { showToast('Keine Leistungswerte vorhanden', 'fa-info-circle'); return; }
+      heatLayer = L.layerGroup(ls).addTo(map); btn.classList.add('on');
+      showToast('Wärmekarte: grün viel, gelb mittel, rot wenig Wasser (Näherung)', 'fa-temperature-high');
+    }
+    // ---- Geführter Prüfablauf: Pumpe, Aufbau, Eingangsdruck, Ausgangsdruck, Foto, Zeit ----
+    const WIZ = ['Pumpe', 'Aufbau', 'Eingangsdruck', 'Ausgangsdruck', 'Foto', 'Zeit'];
+    let wiz = { uid: '', step: 0 };
+    const wizTr = () => document.querySelector(`#protoBody tr[data-uid="${wiz.uid}"]`), wizFire = el => el.dispatchEvent(new Event('change', { bubbles: true }));
+    async function wizOpen(uid){
+      const pt = existingWaterPoints.find(p => p.uid === uid); if (!pt) return; closeSheet(); map.closePopup();
+      await loadProtocol(ortsteilOf(pt)); const st = editStatus(pt, protoPos);
+      if (!st.ok) { showToast(st.why, 'fa-lock'); return; }
+      wiz = { uid, step: 0 }; claimSet(uid); toggleModal('wizModal', true); wizRender();
+    }
+    function wizSameBtn(){ return prevOf(wiz.uid) ? '<button onclick="wizSame()" class="w-full py-3 rounded-xl bg-slate-200 font-bold text-sm">Wie letztes Mal übernehmen</button>' : ''; }
+    function wizSame(){ const tr = wizTr(); if (tr) swSame({ closest: () => tr }); wizRender(); }
+    function wizRender(){
+      const pt = existingWaterPoints.find(p => p.uid === wiz.uid), d = protoData[wiz.uid] || {}, s = wiz.step, big = 'w-full py-4 rounded-2xl text-lg font-bold border-2';
+      document.getElementById('wizTitle').textContent = wellLabel(pt) + (getLoc(pt) ? ' | ' + getLoc(pt) : '');
+      document.getElementById('wizBar').style.width = Math.round(100 * s / WIZ.length) + '%';
+      document.getElementById('wizBack').style.visibility = s ? 'visible' : 'hidden'; document.getElementById('wizNext').textContent = s === WIZ.length - 1 ? 'Fertig' : 'Weiter';
+      let b = `<div class="text-xs text-slate-600">Schritt ${s + 1} von ${WIZ.length}</div><div class="text-2xl font-extrabold">${WIZ[s]}</div>`;
+      if (s === 0) {
+        b += wizSameBtn() + pumpList().concat(['Andere']).map(x => `<button onclick="wizPump(${jq(x)})" class="${big}" style="${d.pump === x ? 'background:#b91c1c;color:#fff;border-color:#7f1d1d' : 'background:#f1f5f9;border-color:#94a3b8'}">${esc(x)}</button>`).join('');
+        if (d.pump === 'Andere') b += `<input id="wizOther" type="text" maxlength="60" value="${esc(d.pumpOther || '')}" placeholder="Pumpe eintragen" class="w-full border-2 border-slate-400 rounded-xl px-3 py-3 text-lg">`;
+      } else if (s === 1) {
+        const a = aufbauParse(d.aufbau) || []; b += wizSameBtn();
+        for (let i = 0; i <= Math.min(a.length, 2); i++) { const it = a[i] || {}; b += `<div class="flex gap-2"><select id="wizA${i}" onchange="wizAuf()" class="flex-1 border-2 border-slate-400 rounded-xl px-2 py-3 text-lg">${ROHR_OPTS.replace('value="' + (it.k || '') + '"', 'value="' + (it.k || '') + '" selected')}</select>${it.k === 'S' ? `<input id="wizAv${i}" type="number" inputmode="numeric" placeholder="l/min" value="${esc(it.v || '')}" onchange="wizAuf()" class="w-28 border-2 border-slate-400 rounded-xl px-2 py-3 text-lg">` : ''}</div>`; }
+        if (d.aufbau && aufbauParse(d.aufbau) === null) b += `<div class="text-xs text-amber-700">Bisher: ${esc(d.aufbau)}</div>`;
+      } else if (s === 2 || s === 3 || s === 5) {
+        const f = s === 2 ? 'eingang' : s === 3 ? 'ausgang' : 'zeit', unit = s === 5 ? 'min' : 'bar';
+        if (s === 5) b += '<div id="wizSw" class="text-5xl font-mono font-extrabold text-center my-2">00:00</div><button id="wizSwBtn" onclick="wizSwToggle()" class="' + big + '" style="background:#059669;color:#fff;border-color:#047857">▶ Start</button>';
+        b += `<div class="flex items-center gap-2"><button onclick="wizStep(-1)" class="w-16 py-4 rounded-xl bg-slate-200 text-2xl font-extrabold">−</button><input id="wizNum" type="number" inputmode="decimal" step="any" value="${esc(d[f] || '')}" placeholder="${esc(f === 'eingang' ? '-0,40' : '0')}" class="flex-1 min-w-0 border-2 border-slate-400 rounded-xl px-3 py-4 text-2xl text-center font-bold"><button onclick="wizStep(1)" class="w-16 py-4 rounded-xl bg-slate-200 text-2xl font-extrabold">+</button></div><div class="text-xs text-slate-600">${unit}${f === 'eingang' ? ', bei Brunnen immer negativ (Unterdruck)' : ''}</div>`;
+        if (s === 3 && d.leistung) b += `<div class="text-xs text-slate-600">Berechnete Leistung: ${esc(d.leistung)} l/min</div>`;
+      } else {
+        b += `<label class="${big} flex items-center justify-center gap-2 cursor-pointer" style="background:#f1f5f9;border-color:#94a3b8"><i class="fa-solid fa-camera"></i> Foto aufnehmen<input type="file" accept="image/*" capture="environment" class="hidden" onchange="wizPhoto(this)"></label><div id="wizPh"></div>`;
+        cacheGet('photo:' + wiz.uid).then(x => { const el = document.getElementById('wizPh'); if (x && el) el.innerHTML = `<img src="${x}" class="w-full max-h-60 object-contain rounded-xl">`; });
+      }
+      document.getElementById('wizBody').innerHTML = b; if (s === 5) wizSwPaint();
+    }
+    function wizPump(x){ const tr = wizTr(); if (!tr) return; const el = tr.querySelector('[data-f=pump]'); el.value = x; wizFire(el); if (x !== 'Andere') wiz.step = 1; wizRender(); }
+    function wizAuf(){
+      const tr = wizTr(); if (!tr) return;
+      for (let i = 0; i < 3; i++) { const sel = document.getElementById('wizA' + i), num = document.getElementById('wizAv' + i); tr.querySelector(`[data-slot="${i}"]`).value = sel ? sel.value : ''; tr.querySelector(`[data-slotv="${i}"]`).value = num ? num.value : ''; }
+      wizFire(tr.querySelector('[data-slot="0"]')); wizRender();
+    }
+    function wizStep(sg){ const i = document.getElementById('wizNum'); if (!i) return; const s = wiz.step, st = s === 2 ? 0.05 : 0.5; let v = parseFloat(String(i.value).replace(',', '.')); if (isNaN(v)) v = 0; v = Math.round((v + sg * st) * 100) / 100; if (s !== 2 && v < 0) v = 0; i.value = String(v); }
+    function wizApply(s){
+      const tr = wizTr(); if (!tr) return;
+      if (s === 0) { const o = document.getElementById('wizOther'); if (o) { const el = tr.querySelector('[data-f=pumpOther]'); if (el.value !== o.value) { el.value = o.value; wizFire(el); } } }
+      else if (s === 2 || s === 3 || s === 5) { const v = document.getElementById('wizNum'); if (v && v.value !== '') { const el = tr.querySelector(`[data-f="${s === 2 ? 'eingang' : s === 3 ? 'ausgang' : 'zeit'}"]`); if (el.value !== v.value) { el.value = v.value; wizFire(el); } } }
+    }
+    function wizGo(dl, skip){ if (!skip && dl < 0) wizApply(wiz.step); if (wiz.step + dl >= WIZ.length) { wizFinish(); return; } wiz.step = Math.max(0, wiz.step + dl); wizRender(); }
+    function wizNext(){ wizApply(wiz.step); if (wiz.step >= WIZ.length - 1) wizFinish(); else { wiz.step++; wizRender(); } }
+    function wizSwToggle(){
+      const uid = wiz.uid, x = rowSw[uid] || (rowSw[uid] = { acc: 0, run: false, start: 0 });
+      if (x.run) { x.acc = rowSwMs(x); x.run = false; const min = Math.round(x.acc / 60000 * 2) / 2, i = document.getElementById('wizNum'); if (min > 0 && i) i.value = String(min); } else { x.start = Date.now(); x.run = true; claimSet(uid); }
+      rowSwSave(); rowSwPaint(); wizSwPaint();
+    }
+    function wizSwPaint(){ const x = rowSw[wiz.uid], el = document.getElementById('wizSw'), b = document.getElementById('wizSwBtn'); if (el) el.textContent = x ? swFmt(rowSwMs(x)) : '00:00'; if (b) b.textContent = x && x.run ? '⏸ Stopp' : x && x.acc ? '▶ Weiter' : '▶ Start'; }
+    setInterval(() => { if (!document.getElementById('wizModal').classList.contains('hidden')) wizSwPaint(); }, 500);
+    async function wizPhoto(input){
+      const f = input.files[0]; if (!f) return;
+      try { const d = await shrinkImage(f, 900, 0.65, photoStamp(wiz.uid)); await cacheSet('photo:' + wiz.uid, d); setPhoto(wiz.uid, d); loadPhotos(); audit('Foto gespeichert', '', { uid: wiz.uid }); document.getElementById('wizPh').innerHTML = `<img src="${d}" class="w-full max-h-60 object-contain rounded-xl">`; showToast('Foto gespeichert', 'fa-camera'); }
+      catch(e) { showToast('Foto fehlgeschlagen', 'fa-triangle-exclamation'); } input.value = '';
+    }
+    function wizFinish(){
+      toggleModal('wizModal', false); const rest = protoWells.filter(p => !isTestedNow(p.uid) && p.uid !== wiz.uid);
+      if (!rest.length) { showToast('Alle Flachspiegelbrunnen geprüft', 'fa-flag-checkered'); return; }
+      const nx = protoPos ? rest.slice().sort((a, b) => haversineDistance(protoPos.lat, protoPos.lng, a.lat, a.lon) - haversineDistance(protoPos.lat, protoPos.lng, b.lat, b.lon))[0] : rest[0];
+      if (confirm('Weiter mit ' + wellLabel(nx) + (getLoc(nx) ? ' (' + getLoc(nx) + ')' : '') + '?')) wizOpen(nx.uid);
+    }
     // ---- Nächster offener Brunnen ----
     async function nextOpen(){
       const w = currentWehr(); if (!w) { openWehrDialog(); return; }
@@ -1860,7 +1953,7 @@
           <td class="${cell}"><div class="font-bold cursor-pointer" onclick="openVerlauf(${jq(pt.uid)})" title="Verlauf der Leistung anzeigen">${esc(wellLabel(pt))} <i class="fa-solid fa-chart-line no-print text-cyan-600 text-[11px]"></i></div>
             <input type="text" data-f="loc" placeholder="Ortsangabe (z. B. Wendeplatz)" value="${esc(getLoc(pt))}" class="${inp} mt-1">
             <div class="text-[11px] text-slate-500 mt-0.5"><span class="pcoord">${pt.lat.toFixed(5)}, ${pt.lon.toFixed(5)} | ${esc(pt.uid)}</span>${protoPos ? '<span class="pdist">' + Math.round(haversineDistance(protoPos.lat, protoPos.lng, pt.lat, pt.lon)) + ' m entfernt</span>' : ''}</div>
-            <div class="no-print mt-1 flex flex-wrap items-center gap-1"><button type="button" onclick="protoMore(this)" class="px-2 py-1 text-[11px] font-bold text-slate-600 underline">Mehr</button><button type="button" onclick="openSteck(${jq(pt.uid)})" class="ptool px-2 py-1 bg-slate-200 rounded text-[11px] font-bold"><i class="fa-solid fa-id-card"></i> Steckbrief</button><button type="button" data-claimbtn onclick="claimToggle(${jq(pt.uid)})" class="ptool hidden px-2 py-1 bg-slate-200 rounded text-[11px] font-bold"></button><span data-claim class="hidden text-[11px] font-bold px-1.5 py-0.5 rounded"></span></div></td>
+            <div class="no-print mt-1 flex flex-wrap items-center gap-1"><button type="button" onclick="wizOpen(${jq(pt.uid)})" class="px-2 py-1 bg-red-600 text-white rounded text-[11px] font-bold"><i class="fa-solid fa-list-check"></i> Geführt</button><button type="button" onclick="protoMore(this)" class="px-2 py-1 text-[11px] font-bold text-slate-600 underline">Mehr</button><button type="button" onclick="openSteck(${jq(pt.uid)})" class="ptool px-2 py-1 bg-slate-200 rounded text-[11px] font-bold"><i class="fa-solid fa-id-card"></i> Steckbrief</button><button type="button" data-claimbtn onclick="claimToggle(${jq(pt.uid)})" class="ptool hidden px-2 py-1 bg-slate-200 rounded text-[11px] font-bold"></button><span data-claim class="hidden text-[11px] font-bold px-1.5 py-0.5 rounded"></span></div></td>
           <td class="${cell}"><input type="date" data-f="date" value="${esc(d.date || '')}" class="${inp}"></td>
           <td class="${cell}"><select data-f="pump" class="${inp}">${opts}</select><input type="text" data-f="pumpOther" placeholder="Pumpe eintragen" value="${esc(d.pumpOther || '')}" class="${inp} mt-1 ${d.pump === 'Andere' ? '' : 'hidden'}"></td>
           <td class="${cell}"><input type="hidden" data-f="aufbau" value="${esc(d.aufbau || '')}"><div data-legacy class="hidden text-[10px] text-amber-700 mb-1"></div>${[0, 1, 2].map(i => `<div data-slotwrap="${i}" class="flex gap-1 ${i ? 'mt-1 hidden' : ''}"><select data-slot="${i}" class="${inp}">${ROHR_OPTS}</select><input type="number" data-slotv="${i}" min="0" step="1" inputmode="numeric" placeholder="l/min" title="Eigene Leistung in l/min" class="${inp} w-24 hidden"></div>`).join('')}<button type="button" data-same onclick="swSame(this)" class="no-print hidden mt-1 w-full px-1 py-1 bg-slate-200 text-slate-800 rounded text-[11px] font-bold"></button></td>
@@ -2678,6 +2771,7 @@
       { i: 'fa-shield-halved', t: 'Gut zu wissen', b: 'Die App sichert sich selbst (Menü → Automatische Sicherungen). Die <b>Karte</b> kannst du vorher offline laden. Unter dem Protokoll unterschreibst du mit dem Finger. Hilfe, Datenschutz und diese Einführung stehen im Menü.' }
     ];
     const CHANGES = [
+      { v: '2026-12-09 gefuehrt-waerme', items: ['Geführter Prüfablauf: Pumpe, Aufbau, Eingangsdruck, Ausgangsdruck, Foto, Zeit, danach der nächste Brunnen', 'Wärmekarte der verfügbaren Leistung (Karten-Schalter hinter den drei Punkten)', 'Mini-Verlauf der Leistung direkt im Info-Blatt'] },
       { v: '2026-12-08 modus-heute-index', items: ['Modus-Wahl Prüfen, Einsatz, Auswerten: zeigt nur die passenden Knöpfe', 'Heute-Übersicht mit offenen Brunnen, Prüftermin, Sync, Akku', 'Gesundheitsindex je Flachspiegelbrunnen in Auswertung und Heute-Übersicht'] },
       { v: '2026-12-07 pdf-menue', items: ['Protokoll als PDF teilen oder speichern (mit Unterschrift und Fotos)', 'Menü in einklappbare Gruppen geordnet', 'Karten-Schalter aufgeräumt: Nebenschalter hinter den drei Punkten'] },
       { v: '2026-12-06 foto-undo-teilen', items: ['Fotos verpixeln (von Hand, Gesichter automatisch wo der Browser es kann)', 'Letzte Eingabe im Protokoll zurücknehmen (Mehr-Menü)', 'Protokoll über das Teilen-Menü des Handys senden', 'App-Symbol lange drücken: Protokoll, Nächster Brunnen, Einsatz'] },
@@ -2729,6 +2823,7 @@
     function openSheet(uid){ recentAdd(uid);
       const html = sheetByUid.get(uid); if (!html) return;
       document.getElementById('sheetBody').innerHTML = html;
+      { const p0 = existingWaterPoints.find(p => p.uid === uid), ch = document.querySelector('#sheetBody .sheetChart'); if (p0 && ch) { const rows = stSeries(uid, ortsteilOf(p0)); ch.innerHTML = rows.some(r => parseFloat(r.leistung) > 0) ? '<div class="text-[11px] text-slate-500 mt-1">Leistung in l/min</div>' + verlaufSvg(rows) : ''; } }
       const sh = document.getElementById('sheet'); sh.classList.remove('hidden'); sh.scrollTop = 0;
       const pt = existingWaterPoints.find(p => p.uid === uid);
       if (pt && map) { const sz = map.getSize(), pp = map.latLngToContainerPoint([pt.lat, pt.lon]), lim = sz.y * 0.3; if (pp.y > lim) map.panBy([0, pp.y - lim]); }
