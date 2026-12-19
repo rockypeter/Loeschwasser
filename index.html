@@ -1141,7 +1141,7 @@
     let offlineQueue = JSON.parse(localStorage.getItem('ffw_schmogrow_queue') || '[]');
     let sentNotes = JSON.parse(localStorage.getItem('ffw_schmogrow_sent') || '[]');
     function saveQueue(){ try { localStorage.setItem('ffw_schmogrow_queue', JSON.stringify(offlineQueue)); return true; } catch(e){ showToast('Speicher voll – bitte zuerst senden oder exportieren','fa-triangle-exclamation'); return false; } }
-    const APP_VERSION = '2026-12-09 gefuehrt-waerme';
+    const APP_VERSION = '2026-12-10 ortsteil-notfall';
     const reportKey = () => (currentWehr() || {}).reportKey || '';
     const OSMW = 'https://www.openstreetmap.org/';
     let digestLog = JSON.parse(localStorage.getItem('ffw_schmogrow_digest') || '[]');
@@ -1604,8 +1604,12 @@
       if (pt.ortsteil) return canonOt(pt.ortsteil);
       let best = '', bd = Infinity;
       existingWaterPoints.forEach(p => { if (!canonOt(p.ortsteil)) return; const d = haversineDistance(pt.lat, pt.lon, p.lat, p.lon); if (d < bd) { bd = d; best = canonOt(p.ortsteil); } });
-      return bd < 3000 ? best : '';
+      if (bd < 3000) return best;
+      // Notfall, wenn in den Daten keine Zuordnung steckt: nächster Ortsteil-Mittelpunkt (höchstens 2,5 km)
+      let c = '', cd = 2500; Object.keys(OT_CENTER).forEach(k => { const d = haversineDistance(pt.lat, pt.lon, OT_CENTER[k][0], OT_CENTER[k][1]); if (d < cd) { cd = d; c = k; } });
+      return c;
     }
+    const OT_CENTER = {"Müschen": [51.8095, 14.1179], "Werben": [51.8113, 14.179], "Burg": [51.8411, 14.1411], "Burg-Kauper": [51.8518, 14.1134], "Ruben": [51.7922, 14.2385], "Guhrow": [51.8147, 14.2286], "Briesen": [51.8139, 14.2446], "Schmogrow": [51.8572, 14.2105], "Striesow": [51.8273, 14.2604], "Fehrow": [51.8644, 14.2522], "Dissen": [51.8262, 14.2896]};
     async function openProtocol(uid){
       const pt = existingWaterPoints.find(p => p.uid === uid); if (!pt) return;
       protoFocus = uid; map.closePopup(); closeSheet();
@@ -2771,6 +2775,7 @@
       { i: 'fa-shield-halved', t: 'Gut zu wissen', b: 'Die App sichert sich selbst (Menü → Automatische Sicherungen). Die <b>Karte</b> kannst du vorher offline laden. Unter dem Protokoll unterschreibst du mit dem Finger. Hilfe, Datenschutz und diese Einführung stehen im Menü.' }
     ];
     const CHANGES = [
+      { v: '2026-12-10 ortsteil-notfall', items: ['Ortsteil-Zuordnung funktioniert auch, wenn in den Punktedaten die Zuordnung fehlt'] },
       { v: '2026-12-09 gefuehrt-waerme', items: ['Geführter Prüfablauf: Pumpe, Aufbau, Eingangsdruck, Ausgangsdruck, Foto, Zeit, danach der nächste Brunnen', 'Wärmekarte der verfügbaren Leistung (Karten-Schalter hinter den drei Punkten)', 'Mini-Verlauf der Leistung direkt im Info-Blatt'] },
       { v: '2026-12-08 modus-heute-index', items: ['Modus-Wahl Prüfen, Einsatz, Auswerten: zeigt nur die passenden Knöpfe', 'Heute-Übersicht mit offenen Brunnen, Prüftermin, Sync, Akku', 'Gesundheitsindex je Flachspiegelbrunnen in Auswertung und Heute-Übersicht'] },
       { v: '2026-12-07 pdf-menue', items: ['Protokoll als PDF teilen oder speichern (mit Unterschrift und Fotos)', 'Menü in einklappbare Gruppen geordnet', 'Karten-Schalter aufgeräumt: Nebenschalter hinter den drei Punkten'] },
